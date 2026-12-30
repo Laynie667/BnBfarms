@@ -74,8 +74,14 @@ files.set("README.txt", [
 // write it: the old pack goes, the new one comes, and the manifest last
 const list = [...files.keys()].sort();
 const entries = {}, whole = createHash("sha256");
+// Text goes in with plain line ends (\n), the way git keeps it (.gitattributes: text=auto eol=lf): a file saved on
+// Windows with \r\n would otherwise be fingerprinted one way here and served another way by GitHub, and the client
+// would turn the whole pack down. (Text = no zero byte in its first 8000, git's own test.)
+const isText = (b) => !b.subarray(0, 8000).includes(0);
 for (const rel of list) {
-  const buf = Buffer.isBuffer(files.get(rel)) ? files.get(rel) : Buffer.from(files.get(rel), "utf8");
+  let buf = Buffer.isBuffer(files.get(rel)) ? files.get(rel) : Buffer.from(files.get(rel), "utf8");
+  if (isText(buf) && buf.includes("\r\n")) buf = Buffer.from(buf.toString("latin1").replace(/\r\n/g, "\n"), "latin1");
+  files.set(rel, buf);
   const sha256 = createHash("sha256").update(buf).digest("hex");
   entries[rel] = { sha256, size: buf.length };
   whole.update(rel + "\0" + sha256 + "\n");

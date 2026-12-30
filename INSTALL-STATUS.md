@@ -17,7 +17,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.42.2** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.33.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
-| The studio, as a pack | `studio/manifest.json` | anyone who turns it on in the BC Client (outfit studio, map studio, trance editor, fenced, on their own computer) | **1.0.0** |
+| The studio, as a pack | `studio/manifest.json` | anyone who turns it on in the BC Client (outfit studio, map studio, trance editor, fenced, on their own computer) | **1.0.1** |
 
 ## Sending a watch report
 
@@ -27,6 +27,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Studio 1.0.1: the studio pack's files listed with plain line ends, the way GitHub serves them, so the BC Client takes the pack (1.0.0 was turned down as not matching its list)**
 - **Studio 1.0.0: the studio as a pack the BC Client can download for anyone who turns it on: outfit studio, map studio and trance editor, run fenced on their own computer (never the farm's map layouts or trance library; pushing to the bot and publishing for visors stay the farm's own)**
 - **Bot 0.152.10: Four more lines for the milking stall lettin' somebody go on the gentle settin'**
 - **Bot 0.152.9: Titles read the way the game shows them ('Club Slave', not 'ClubSlave'), and the notice when somebody comes off the books for never signing names them instead of just a number**

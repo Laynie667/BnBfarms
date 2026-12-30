@@ -1,7 +1,7 @@
 {
  "name": "B&B Farm studio",
- "version": "1.0.0",
- "hash": "66c68c892854a3ab",
+ "version": "1.0.1",
+ "hash": "28fbb976c8ad75ee",
  "run": "studio/server.mjs",
  "pages": {
   "outfit": "/",
@@ -18,8 +18,8 @@
    "size": 3900
   },
   "shared/drone-more.js": {
-   "sha256": "b53a4e9ae45af95cb4c17919216f88dae0dec7d91565c3f8d42580918f6949b7",
-   "size": 29760
+   "sha256": "91ba4a87776a2e5cd33d7d7c87ec494fa2e63a9db11c5ef16f9895dd4f05879c",
+   "size": 29243
   },
   "shared/drone-more2.js": {
    "sha256": "b37e0c211d1f6b7b6d94856b09a8c21adfd20f0dc2b6a5c5a491833b68f0574b",
@@ -34,8 +34,8 @@
    "size": 49457
   },
   "shared/drone-more5.js": {
-   "sha256": "e82372c2b38ca28af22b4d25d8d32e754f84e627c77686527a6ac8d7f776bd1b",
-   "size": 36463
+   "sha256": "b6a139d294e56c6409cbc8639cdd1d46a83c4f7df4c95c8eaee3ae8750ea77a1",
+   "size": 35872
   },
   "shared/drone-more6.js": {
    "sha256": "10449c4e66e9de80b861af22afa9b1a9c6a6de4e1bd883067f086452467b8439",
@@ -46,24 +46,24 @@
    "size": 28555
   },
   "shared/drone.js": {
-   "sha256": "6f16bf8b71ebe38fe099b83f57a378771f363d0e58dce9e6718ba81cb9db63cd",
-   "size": 102475
+   "sha256": "39aa7f070b5a25469975dbe6522b6330b62ef95c611530b787187a85332df720",
+   "size": 100885
   },
   "shared/trance-drone.js": {
-   "sha256": "408d02d69250b3330740e648778a553940550856f84616cc976fe2f9339b72aa",
-   "size": 9448
+   "sha256": "6a7ac73976b05be00e49f2372c814df8b86e11adb910ba7c594116ee6d46fa54",
+   "size": 9255
   },
   "shared/trance-more.js": {
    "sha256": "3acec10c792732f0f14d4b27a6a810ed6c361a7716bd052474797738139fd57e",
    "size": 25878
   },
   "shared/trance-script.js": {
-   "sha256": "019ce484badcd19676fecd6d6a0fdc0f3147bbced6db7bd0425c6b2e663f4433",
-   "size": 41781
+   "sha256": "8cddf683f894e3574a88caea7dd28202c21f795d2d74f8c9870fce89c045e06c",
+   "size": 41220
   },
   "shared/trance-starter.js": {
-   "sha256": "ff21d0b1a2376800628903a14dfac506d7550c4b2c019f7e854f5627ac1c5099",
-   "size": 18992
+   "sha256": "83b976def826b2299a50d1c20d3d1eace15a2c63458865a6799be5ac6fce9334",
+   "size": 18461
   },
   "shared/visor.js": {
    "sha256": "236c863893d16ca3a10b9e523e453fdbe62b4da145153a70ebf9fb06f5fbf0c2",
@@ -86,12 +86,12 @@
    "size": 6068
   },
   "studio/map/routes.mjs": {
-   "sha256": "0cef7833fdec61138fbed31505e79df829b8e78dea5b398a260ddb6127cd9b10",
-   "size": 9747
+   "sha256": "bb4057afa69c00a055d1a6d387006b7c5bb83af4522d9dafc8ef06d78e2115b2",
+   "size": 9601
   },
   "studio/server.mjs": {
-   "sha256": "24ee958414a749e841f97f404c82a783cef4540212059da457acf32b55f2d79b",
-   "size": 18316
+   "sha256": "0bffe91d9363a900583875884943a4fcf6e14177cf810029ec04b75cd0cc7226",
+   "size": 18114
   },
   "studio/trance-routes.mjs": {
    "sha256": "1b5847c2b99dc095afd6def282d95edf1bdba7081244708d9f4ec162bd1646f7",
@@ -134,12 +134,12 @@
    "size": 4670
   },
   "studio/web/studio.js": {
-   "sha256": "e7a308c58efd7893e667aa173fb2a97f701d734a07ea57d294949f6348e5721c",
-   "size": 96269
+   "sha256": "d8101da47855a06e4c887d913435584b95c4437fece8f1a60effe151d6cd1a07",
+   "size": 95371
   },
   "studio/web/trance-editor.js": {
-   "sha256": "2ecf0974cf3fb2eea44262fdf9e1b9c3da82a37b82a1f588af207a0801aafb30",
-   "size": 46616
+   "sha256": "070263c22133e59399fad68892972dbb92965cc06729ff245b177a3974e19029",
+   "size": 46084
   },
   "studio/web/trance.html": {
    "sha256": "0f9e7a2a2845888cfb2a064cebf1e30fa63bb65b6573bc515fc334a0bc345a02",

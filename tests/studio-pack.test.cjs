@@ -28,6 +28,8 @@ const hashAll = () => { const o = {}; const walk = (d) => { for (const e of fs.r
   ok(M.version && /^[0-9a-f]{16}$/.test(M.hash) && M.run === "studio/server.mjs", "the manifest says its version, its fingerprint and what to run (" + M.version + ", " + names.length + " files)");
   const on = hashAll(); delete on["manifest.json"];
   ok(names.every((n) => on[n] === M.files[n].sha256) && Object.keys(on).length === names.length, "every file in the pack matches the manifest, and nothing's there it doesn't list");
+  const crlf = names.filter((n) => { const b = fs.readFileSync(path.join(PACK, n)); return !b.subarray(0, 8000).includes(0) && b.includes("\r\n"); });
+  ok(crlf.length === 0, "the pack's text has plain line ends, as git keeps it, so GitHub serves what the manifest says" + (crlf.length ? " (not: " + crlf.join(", ") + ")" : ""));
   ok(!names.some((n) => /(^|\/)(maps|trance|catalogue|game-cache|_refs|_stamps|backup|Backups)\/|local\.json|publish-visor|ledger|record-/i.test(n)), "no map layout, trance library, reference picture, game copy, backup or publishing tool in it");
   ok(["studio/server.mjs", "studio/map/map-studio.js", "studio/web/belly-drawing.js", "studio/web/studio.js", "studio/web/trance.html", "shared/visor.js", "vendor/bcmodsdk.js", "vendor/bcmodsdk-LICENSE.txt"].every((n) => names.includes(n)),
     "...and it has the three studios, the map studio built, the belly drawing, the trance files and the mod kit with its licence");

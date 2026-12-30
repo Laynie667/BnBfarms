@@ -30,6 +30,8 @@ const realTimeout=setTimeout, wait=ms=>new Promise(r=>realTimeout(r,ms));
 const out=(...a)=>process.stdout.write(a.join(' ')+'\n');
 let fails=0; const ok=(c,msg)=>{ out(msg+' -> '+(c?'true':'false')); if(!c) fails++; };
 const said=(k)=>sent.slice(k).map(([e,d])=>d?JSON.stringify(d):'').join(' ');
+// wait till a line like that has gone out (up to 4 s: on a busy test run it can take longer than a fixed pause)
+const heard=async(k,re,ms=4000)=>{const end=Date.now()+ms; while(!re.test(said(k)) && Date.now()<end) await wait(50);};
 const beep=async(mn,msg,ms)=>{ handlers.AccountBeep({MemberNumber:mn,Message:msg}); await wait(ms||5400); };
 (async()=>{ await wait(3500);
   const cfg=W.__cfg; cfg.USER_COOLDOWN_S=0; cfg.SEND_INTERVAL_MS=2;
@@ -46,7 +48,7 @@ const beep=async(mn,msg,ms)=>{ handlers.AccountBeep({MemberNumber:mn,Message:msg
   ok(W.__symBond(501,'moss')!==null, 'one symbiote at a time');
   ok(W.__capacity(501)>cap0, 'stage one already gives room: '+cap0+' to '+W.__capacity(501));
   // it grows while fed
-  const g=R(501).symbiote; g.stageAt=Date.now()-cfg.SYM.STAGE_MIN*60000-1000; k=sent.length; W.__symTick(); await wait(300);
+  const g=R(501).symbiote; g.stageAt=Date.now()-cfg.SYM.STAGE_MIN*60000-1000; k=sent.length; W.__symTick(); await heard(k,/latex|second skin/i);
   ok(g.stage===2 && /latex|second skin/i.test(said(k)), 'it grows a stage when it is fed and its time comes ('+g.stage+')');
   const cap2=W.__capacity(501); ok(cap2>=cap0+200, 'more room at stage two ('+cap2+')');
   // feeding extends its stay; a load anywhere feeds latex
@@ -55,8 +57,11 @@ const beep=async(mn,msg,ms)=>{ handlers.AccountBeep({MemberNumber:mn,Message:msg
   W.__symFed(501,'milked'); ok(g.fed===1, 'latex does not eat a milkin\'');
   W.__symFed(501,'climax'); ok(g.fed===2, 'a climax feeds latex');
   // hungry: it says so, privately
-  g.fedAt=Date.now()-(cfg.SYM.HUNGRY_MIN+5)*60000; g.told=0; k=sent.length; W.__symTick(); await wait(300);
-  ok(/hungry|feed|squeez|eaten/i.test(said(k)), 'hungry, it lets them know');
+  g.fedAt=Date.now()-(cfg.SYM.HUNGRY_MIN+5)*60000; g.told=0; k=sent.length; W.__symTick();
+  // (any line from its hungry pool: not every one says "hungry" or "feed", so the check is that one went to them, privately)
+  const toThem=()=>sent.slice(k).filter(([e,d])=>d&&d.Target===501&&(d.Type==='Whisper'||d.Type==='Hidden')).length;
+  for(const end=Date.now()+4000; !toThem() && Date.now()<end;) await wait(50);
+  ok(g.told>0 && toThem()>0, 'hungry, it lets them know, privately');
   // starved, it leaves
   g.fedAt=Date.now()-(cfg.SYM.STARVE_H+1)*3600000; k=sent.length; W.__symTick(); await wait(300);
   ok(!R(501).symbiote && R(501).symbioteNext>Date.now(), 'starved, it leaves and does not come straight back');

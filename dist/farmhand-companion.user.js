@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.138.3
+// @version      0.138.4
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8688,7 +8688,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.138.3";
+  var VERSION = "0.138.4";
 
   // shared/species.js
   var WORDS = {
@@ -32644,7 +32644,10 @@ The drones never all make it to the case. %u stays as it is, achin'.
     clearInterval(p.draw);
     roomSend("visorPeek", { on: 0 }, p.mn);
     if (p.vid) letGo2(p.vid);
-    if (p.film) letGo2(p.film.el);
+    if (p.film) {
+      letGo2(p.film.v);
+      letGo2(p.film.el);
+    }
     p.box.remove();
     if (say5 && ctx2) ctx2.toChat(say5, "#a67fd4", true);
   }
@@ -32740,34 +32743,33 @@ The drones never all make it to the case. %u stays as it is, achin'.
         el2.appendChild(s);
         el2.appendChild(b);
       } else {
-        el2 = d.createElement("video");
+        el2 = d.createElement("iframe");
         el2.className = "film";
-        el2.muted = true;
-        el2.defaultMuted = true;
-        el2.setAttribute("muted", "");
-        el2.playsInline = true;
-        el2.setAttribute("playsinline", "");
-        el2.disablePictureInPicture = true;
-        el2.preload = "auto";
-        el2.referrerPolicy = "no-referrer";
-        el2.addEventListener("loadedmetadata", () => {
-          const q2 = p.film;
-          if (q2 && q2.el === el2) {
-            try {
-              el2.currentTime = q2.at;
-            } catch (e) {
-            }
-          }
-        });
-        el2.setAttribute("src", filmUrl(url));
+        el2.setAttribute("allow", "autoplay");
       }
       el2.style.opacity = only ? "1" : String(t.picOp == null ? 0.35 : t.picOp);
       p.st.insertBefore(el2, p.st.firstChild);
-      p.film = { url, el: el2, at };
+      p.film = { url, el: el2, at, v: null };
+      if (!site) {
+        const v2 = peekFrameVideo(el2);
+        if (v2) {
+          v2.addEventListener("loadedmetadata", () => {
+            const q2 = p.film;
+            if (q2 && q2.v === v2) {
+              try {
+                v2.currentTime = q2.at;
+              } catch (e) {
+              }
+            }
+          });
+          v2.setAttribute("src", filmUrl(url));
+          p.film.v = v2;
+        }
+      }
     }
     p.film.at = at;
-    const v = p.film.el;
-    if (!v || v.tagName !== "VIDEO") return;
+    const v = p.film.v;
+    if (!v) return;
     if (Math.abs((Number(v.currentTime) || 0) - at) > 2) {
       try {
         v.currentTime = at;
@@ -32790,9 +32792,37 @@ The drones never all make it to the case. %u stays as it is, achin'.
   }
   function peekFilmOff(p) {
     if (!p.film) return;
+    letGo2(p.film.v);
     letGo2(p.film.el);
     p.film.el.remove();
     p.film = null;
+  }
+  function peekFrameVideo(fr) {
+    let doc2 = null;
+    try {
+      doc2 = fr.contentDocument;
+    } catch (e) {
+      doc2 = null;
+    }
+    if (!doc2 || !doc2.documentElement) return null;
+    const head = doc2.head || doc2.documentElement, body2 = doc2.body || doc2.documentElement;
+    const meta = doc2.createElement("meta");
+    meta.setAttribute("name", "referrer");
+    meta.setAttribute("content", "no-referrer");
+    head.appendChild(meta);
+    const st4 = doc2.createElement("style");
+    st4.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}";
+    head.appendChild(st4);
+    const v = doc2.createElement("video");
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.disablePictureInPicture = true;
+    v.preload = "auto";
+    body2.appendChild(v);
+    return v;
   }
   function fedWord(m) {
     if (!V.on) return;

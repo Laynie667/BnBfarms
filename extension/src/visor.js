@@ -1625,7 +1625,7 @@ export function closePeek(say) {
   V.peek = null; clearInterval(p.ping); clearInterval(p.draw);
   roomSend("visorPeek", { on: 0 }, p.mn);
   if (p.vid) letGo(p.vid);
-  if (p.film) letGo(p.film.el);
+  if (p.film) { letGo(p.film.v); letGo(p.film.el); }
   p.box.remove();
   if (say && ctx) ctx.toChat(say, "#a67fd4", true);
 }
@@ -1686,23 +1686,43 @@ function peekFilm(p, t, f) {
       });
       el.appendChild(s); el.appendChild(b);
     } else {
-      el = d.createElement("video"); el.className = "film";
-      el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.playsInline = true; el.setAttribute("playsinline", "");
-      el.disablePictureInPicture = true; el.preload = "auto"; el.referrerPolicy = "no-referrer";
-      el.addEventListener("loadedmetadata", () => { const q = p.film; if (q && q.el === el) { try { el.currentTime = q.at; } catch (e) { /* fine */ } } });
-      el.setAttribute("src", filmUrl(url));
+      // (Jan 1, Laynie: "the video visors still dont show the video on a peek". Her films are on Bunny, which turns a film
+      // away when the game's page asks for it. The wearer's film sits in a frame that doesn't say where it's from, so it
+      // played there and not here. The little window's film goes in the same kind of frame now.)
+      el = d.createElement("iframe"); el.className = "film"; el.setAttribute("allow", "autoplay");
     }
     el.style.opacity = only ? "1" : String(t.picOp == null ? 0.35 : t.picOp);
     p.st.insertBefore(el, p.st.firstChild);
-    p.film = { url, el, at };
+    p.film = { url, el, at, v: null };
+    if (!site) {
+      const v = peekFrameVideo(el);
+      if (v) {
+        v.addEventListener("loadedmetadata", () => { const q = p.film; if (q && q.v === v) { try { v.currentTime = q.at; } catch (e) { /* fine */ } } });
+        v.setAttribute("src", filmUrl(url));
+        p.film.v = v;
+      }
+    }
   }
   p.film.at = at;
-  const v = p.film.el; if (!v || v.tagName !== "VIDEO") return;
+  const v = p.film.v; if (!v) return;
   if (Math.abs((Number(v.currentTime) || 0) - at) > 2) { try { v.currentTime = at; } catch (e) { /* once it's loaded */ } }
   if (held) { try { v.pause(); } catch (e) { /* fine */ } }
   else if (v.paused) { try { const q = v.play(); if (q && q.catch) q.catch(() => { /* fine */ }); } catch (e) { /* fine */ } }
 }
-function peekFilmOff(p) { if (!p.film) return; letGo(p.film.el); p.film.el.remove(); p.film = null; }
+function peekFilmOff(p) { if (!p.film) return; letGo(p.film.v); letGo(p.film.el); p.film.el.remove(); p.film = null; }
+// the film's own frame in the little window: silent, and sayin' nothin' of the page it's on (the way the wearer's is)
+function peekFrameVideo(fr) {
+  let doc = null; try { doc = fr.contentDocument; } catch (e) { doc = null; }
+  if (!doc || !doc.documentElement) return null;
+  const head = doc.head || doc.documentElement, body = doc.body || doc.documentElement;
+  const meta = doc.createElement("meta"); meta.setAttribute("name", "referrer"); meta.setAttribute("content", "no-referrer"); head.appendChild(meta);
+  const st = doc.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}"; head.appendChild(st);
+  const v = doc.createElement("video");
+  v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.playsInline = true; v.setAttribute("playsinline", "");
+  v.disablePictureInPicture = true; v.preload = "auto";
+  body.appendChild(v);
+  return v;
+}
 // a word somebody fed in while peekin' (if the crafter lets them): it's the next one in their dark
 function fedWord(m) {
   if (!V.on) return;

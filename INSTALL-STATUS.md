@@ -1,6 +1,6 @@
 # What to install (current versions)
 
-Updated 2026-12-30. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
+Updated 2027-01-01. Every file is in the `dist/` folder (it syncs through OneDrive, so the phone app has it too).
 In Tampermonkey's dashboard, compare each script's version with this list. Anything already at these versions is up to date.
 
 | Script | File in `dist/` | Where it runs | Current |
@@ -13,7 +13,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.4.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.138.3** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.138.4** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.42.2** |
 | The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.33.1** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
@@ -27,6 +27,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Companion 0.138.4: the visor's peek window shows the film again for films on hosts that turn away other sites' pages (Bunny's): the little window's film plays in a frame that doesn't say where it's from, the way the wearer's does**
 - **Studio 1.0.1: the studio pack's files listed with plain line ends, the way GitHub serves them, so the BC Client takes the pack (1.0.0 was turned down as not matching its list)**
 - **Studio 1.0.0: the studio as a pack the BC Client can download for anyone who turns it on: outfit studio, map studio and trance editor, run fenced on their own computer (never the farm's map layouts or trance library; pushing to the bot and publishing for visors stay the farm's own)**
 - **Bot 0.152.10: Four more lines for the milking stall lettin' somebody go on the gentle settin'**

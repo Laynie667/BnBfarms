@@ -247,13 +247,17 @@ process.on('unhandledRejection', (e) => { fails++; out('an error nobody caught -
   Vis.openPeek(300);
   const pk = () => W.document.getElementById('fhc-peek');
   Vis.onVisorMsg({ type: 'visorView', from: 300, pic: '', l: '', d: 0, f: [0, 42, 0] });
-  const pf = pk() && pk().querySelector('video.film');
+  const pfr = pk() && pk().querySelector('iframe.film'), pdoc = pfr && pfr.contentDocument, pf = pdoc && pdoc.querySelector('video');
   ok(pf && pf.getAttribute('src') === F1 && pf.muted, 'peekin\' in on somebody\'s film: it plays in the little window too, silent');
+  // (Jan 1, Laynie: still no film on a peek: Bunny turns away a film asked for by the game's page)
+  const pmeta = pdoc && pdoc.querySelector('meta[name="referrer"]');
+  ok(pmeta && pmeta.getAttribute('content') === 'no-referrer' && !pk().querySelector('video.film'), '...in its own frame that says nothin\' of the game\'s page, like the wearer\'s');
   await wait(150);
   ok(pk().querySelector('canvas').style.display === 'none', '...a theater with no trance over it: just the film, as they see it');
   Vis.onVisorMsg({ type: 'visorView', from: 300, pic: '', l: '', d: 0, f: [1, 0, 0] });
   const tb = pk().querySelector('.tube');
   ok(!pk().querySelector('video.film') && tb && /YouTube film \(2 of 3\)/.test(tb.textContent) && !pk().querySelector('iframe'), '...a tube site\'s film: named, its player not loaded unasked');
+  ok(pf.getAttribute('src') === null, '...and the film before it let go of');
   tb.querySelector('button').click();
   const tf = pk().querySelector('iframe.film');
   ok(tf && tf.getAttribute('src') === YT && /allow-scripts/.test(tf.getAttribute('sandbox')) && !/allow-popups|allow-top-navigation/.test(tf.getAttribute('sandbox')), '..."Watch it here" loads it, fenced in like the visor\'s own');

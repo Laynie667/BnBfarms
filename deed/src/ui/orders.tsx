@@ -9,7 +9,9 @@ import { entries } from "../ledger";
 import { may } from "../perms";
 import { UP_FROM } from "../ladder";
 import type { Rank } from "../ranks";
-import { ORDERS, GIVE_FROM, minOf, setOrder, pending, askOrders, theirOrders, sendOrder, sendOrderSet, lastAnswer, onMap, groupOf, EYES, MOUTH, EMOTICONS, FARM_ROOM, MAX_LINES, CELL_MAX, type OrderGroup } from "../orders";
+import { ORDERS, GIVE_FROM, minOf, setOrder, pending, askOrders, theirOrders, sendOrder, sendOrderSet, lastAnswer, onMap, groupOf, mayOrder, EYES, MOUTH, EMOTICONS, FARM_ROOM, MAX_LINES, CELL_MAX, type OrderGroup, type TheirDeny } from "../orders";
+import { denial, denied, leftWords, farmMay, setFarmMay } from "../denial";
+import { BOT } from "../config";
 import { when } from "./fmt";
 import { draw } from "./nav";
 
@@ -18,7 +20,7 @@ const nameOfOrder = (o: string): string => ((ORDERS.find((d) => d.id === o) || {
 const GROUPS: Record<OrderGroup, string> = { body: "🧍 Body", face: "🙂 Face", speech: "💬 Speech", arousal: "💗 Arousal", rooms: "🚪 Rooms", timeout: "⏳ Time-outs" };
 // what comes after the whisper word
 const HOW: Record<string, string> = { say: " <the line>", saynow: " <the line>", lines: " <how many> <the sentence>", eyes: " open|close|up|down", mouth: " close|open|wide|tongue|smile",
-  emoticon: " hearts|sleep|…", arousal: " <0 to 100>", goto: " <room> (or !goandwait: made if it isn't there)", cell: " <minutes>", asylum: " <time>|cancel", keys: " <time>|cancel" };
+  emoticon: " hearts|sleep|…", arousal: " <0 to 100>", deny: " [ruin] [time] (no time: till it's switched off)", goto: " <room> (or !goandwait: made if it isn't there)", cell: " <minutes>", asylum: " <time>|cancel", keys: " <time>|cancel" };
 const TIMES: [string, number][] = [["5 minutes", 5], ["15 minutes", 15], ["30 minutes", 30], ["an hour", 60], ["3 hours", 180], ["12 hours", 720], ["a day", 1440], ["3 days", 4320], ["a week", 10080]];
 
 export function OrdersScreen() {
@@ -37,6 +39,7 @@ export function OrdersScreen() {
           <p>{nameOf(p.by)}: {p.o === "say" ? "say \u201c" + p.text + "\u201d" : p.o === "come" ? "come here, next to them" : p.o === "beg" ? "beg (with a please)" : "thank them"}. {Math.max(0, Math.ceil((p.until - now()) / 1000))} seconds left{p.o === "say" ? ": till then, nothin' else you say goes (OOC does), and then your Deed says it for you" : ""}.</p>
         </div>
       )}
+      <DenialCard mine={mine} />
       <div class="card">
         <h2>Who may give which</h2>
         {!mine && <p class="muted">That isn't yours to change just now (your Ties say who may: "Say who may give which order").</p>}
@@ -63,9 +66,12 @@ export function OrdersScreen() {
 
 // THE ORDERS PAD (Dec 25, Laynie: "we need to make it easy to use"): every order they may give, one tap each, in
 // sections; a line, a count, a room or a time picked first where the order needs one
-function Pad(props: { mn: number; may: (id: string) => boolean; line: string; setLine: (s: string) => void }) {
-  const { mn, may: can, line, setLine } = props, off = !here(mn);
+function Pad(props: { mn: number; may: (id: string) => boolean; line: string; setLine: (s: string) => void; deny?: TheirDeny }) {
+  const { mn, may: can, line, setLine, deny } = props, off = !here(mn);
   const [count, setCount] = useState(5), [level, setLevel] = useState(50), [room, setRoom] = useState(""), [make, setMake] = useState(true), [mins, setMins] = useState(15), [emo, setEmo] = useState("hearts");
+  const [dmins, setDmins] = useState(0), [druin, setDruin] = useState(false);
+  const flip = (id: string, text?: string, n?: number): void => { sendOrder(mn, id, text, n); setTimeout(() => askOrders(mn), 1500); draw(); };
+  const dOn = !!deny && deny.on && (!deny.until || deny.until > now());
   const go = (id: string, text?: string, n?: number): void => { sendOrder(mn, id, text, n); draw(); };
   const any = (ids: string[]): boolean => ids.some(can);
   const B = (id: string, label: string, text?: string, n?: number, cls?: string) => can(id) ? <button class={"btn" + (cls ? " " + cls : "")} disabled={off} onClick={() => go(id, text, n)}>{label}</button> : null;
@@ -108,8 +114,17 @@ function Pad(props: { mn: number; may: (id: string) => boolean; line: string; se
           </div>
         </details>
       )}
-      {any(["edge", "climax", "ruin", "calm", "arousal"]) && (
-        <details class="pad"><summary>{GROUPS.arousal}</summary>
+      {any(["edge", "climax", "ruin", "calm", "arousal", "deny", "undeny"]) && (
+        <details class="pad" open={dOn || undefined}><summary>{GROUPS.arousal}</summary>
+          {any(["deny", "undeny"]) && (
+            <div class="row">
+              <span class="muted">{"🔒 Denial: " + (!deny ? "ask again to see it" : dOn ? "on, " + (deny.how === "ruin" ? "ruined" : "on the edge") + ", " + (deny.until ? Math.max(1, Math.ceil((deny.until - now()) / 60000)) + " min left" : "till it's switched off") + (deny.by === BOT ? " (the farm)" : deny.by === me() ? " (yours)" : deny.by ? " (" + nameOf(deny.by) + ")" : "") : "off")}</span>
+              {can("deny") && <select aria-label="Denial for how long" value={String(dmins)} onChange={(e) => setDmins(parseInt((e.currentTarget as HTMLSelectElement).value, 10))}><option value="0">till I switch it off</option>{TIMES.map(([w, m]) => <option value={String(m)}>{w}</option>)}</select>}
+              {can("deny") && <label class="row"><input type="checkbox" checked={druin} onChange={(e) => setDruin((e.currentTarget as HTMLInputElement).checked)} /> ruin them (not just the edge)</label>}
+              {can("deny") && <button class="btn" disabled={off} title="They can't come till it's switched off (or the time runs out)" onClick={() => flip("deny", druin ? "ruin" : "", dmins)}>{dOn ? "Switch it on again" : "Switch denial on"}</button>}
+              {can("undeny") && <button class="btn" disabled={off || (!!deny && !dOn)} onClick={() => flip("undeny")}>Switch it off</button>}
+            </div>
+          )}
           <div class="row">{B("edge", "Edge")}{B("climax", "Make them come")}{B("ruin", "Ruin it")}{B("calm", "Calm down")}</div>
           {can("arousal") && (
             <div class="row">
@@ -156,7 +171,7 @@ export function GiveOrders(props: { mn: number; ver: string }) {
       <h2>🐮 Orders</h2>
       {!T && <p class="muted">Their Deed says which orders you may give them. Without the Deed, whisper them: !kneel, !stand, !say and the line…</p>}
       {T && !T.list.some((x) => x.may) && <p class="muted">They take no orders from you.</p>}
-      {T && T.list.some((x) => x.may) && <Pad mn={mn} may={(id) => T.list.some((x) => x.may && x.id === id)} line={line} setLine={setLine} />}
+      {T && T.list.some((x) => x.may) && <Pad mn={mn} may={(id) => T.list.some((x) => x.may && x.id === id)} line={line} setLine={setLine} deny={T.deny} />}
       {T && T.set && (
         <details>
           <summary>Who may give which (you may change it, up to your own place)</summary>
@@ -174,6 +189,19 @@ export function GiveOrders(props: { mn: number; ver: string }) {
       )}
       {A && A.from === mn && <div class="say">{A.done ? (A.ok ? "Done: " : "Missed: ") + nameOfOrder(A.o) : A.ok ? A.why || "Order given: " + nameOfOrder(A.o) + "." : A.why || "Not taken."}</div>}
       <button class="btn" disabled={!ok} title={ok ? "" : "In the same room, and they need the Deed"} onClick={() => askOrders(mn)}>{T ? "Ask again" : "See what orders they take"}</button>
+    </div>
+  );
+}
+
+// your own denial switch (denial.ts): what it is now, and whether the farm's conditioning may switch it on
+function DenialCard(props: { mine: boolean }) {
+  const d = denial(), on = denied();
+  return (
+    <div class="card">
+      <h2>🔒 Denial</h2>
+      <p>{on ? "On: " + (d.how === "ruin" ? "every orgasm ruined" : "held on the edge") + ", " + leftWords(d) + (d.by === BOT ? " (the farm" + (d.why ? ": " + d.why : "") + ")" : d.by ? " (" + nameOf(d.by) + ")" : "") + "." : "Off: you may come."}</p>
+      <p class="muted">A switch in the hands of whoever may give "Denial on" and "Denial off" below (your keyholders, to start with): from their Deed's page for you, or whispered, "!deny 2h", "!deny ruin", "!undeny". Their "Make them come" still works. Your safeword switches it off (in hardcore, only the farm's).</p>
+      <label class="row"><input type="checkbox" disabled={!props.mine} checked={farmMay()} onChange={(e) => { setFarmMay((e.currentTarget as HTMLInputElement).checked); draw(); }} /> The farm's conditioning may switch it on for a while (a deep session, a trigger that lands: four hours at most, and only while the farm may give you "Denial on": farm stock, to start with; {mayOrder(BOT, "deny") ? "it may just now" : "it may not just now"})</label>
     </div>
   );
 }

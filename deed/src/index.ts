@@ -13,7 +13,7 @@
 */
 import sdkModule from "bondage-club-mod-sdk";
 import { W, me, type Mod } from "./game";
-import { VERSION, MOD_NAME } from "./config";
+import { VERSION, MOD_NAME, BOT } from "./config";
 import { load, st, onChange } from "./store";
 import { initClock, now, serverKnown } from "./clock";
 import { onLedgerMsg, askLedger, theirLedger } from "./ledger";
@@ -56,7 +56,8 @@ import { onCodeMsg, codeOf, readCode, putCode } from "./rulescode";
 import { initNames, onNameMsg, setName, nameFor, nameBreak, namesSafeword } from "./names";
 import { initStats, statTick, stateNow, gearNow, statLists } from "./tally";
 import { onNoteMsg, notes, write as writeNote, drop as dropNote, readOut, pieces, resetNotes, readingNow } from "./notes";
-import { initOrders, onOrderMsg, give as giveOrder, setOrder, orderList, pending as orderPending, orderTick, heard as orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword } from "./orders";
+import { initOrders, onOrderMsg, give as giveOrder, setOrder, orderList, pending as orderPending, orderTick, heard as orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword, mayOrder } from "./orders";
+import { initDenial, onDenyMsg, denial, denied, denyOn, denyOff, farmMay, setFarmMay } from "./denial";
 import { keepRoom, keepCode, putBack, openCreate, roomList, dropRoom, renameRoom, decode as roomDecode } from "./roomsave";
 
 const sdk = ((sdkModule as unknown as { default?: unknown }).default || sdkModule) as { registerMod(info: { name: string; fullName: string; version: string }): unknown };
@@ -74,8 +75,8 @@ function start(): void {
   if (started) return;
   started = true; account = me();
   load(); cleanRules(); cleanPunish(); cleanCurses(); initDeeds();
-  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onOrderMsg(m) || onNoteMsg(m) || onNameMsg(m) || onCodeMsg(m) || onDiceMsg(m) || onSetsMsg(m) || onBrandMsg(m) || onShiftMsg(m) || onFarmMsg(m));
-  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initLinesHeard(mod); initCurses(); initQuotas(mod); initOrders(mod); initStats(); initNames(mod); setInterval(() => { try { diceTick(); } catch (e) { /* fine */ } }, 5000); initShifts();
+  initRing(mod, (m) => onPeerMsg(m) || onLedgerMsg(m) || onPermMsg(m) || onRuleMsg(m) || onPunMsg(m) || onCurseMsg(m) || onQuotaMsg(m) || onDealMsg(m) || onOrderMsg(m) || onDenyMsg(m, () => mayOrder(BOT, "deny")) || onNoteMsg(m) || onNameMsg(m) || onCodeMsg(m) || onDiceMsg(m) || onSetsMsg(m) || onBrandMsg(m) || onShiftMsg(m) || onFarmMsg(m));
+  initSpeech(mod); initBeeps(mod); initSenses(mod); initBody(mod); initItems(mod); initRooms(mod); initSocial(mod); initSettings(); initPunish(); initLinesHeard(mod); initCurses(); initQuotas(mod); initOrders(mod); initDenial(mod); initStats(); initNames(mod); setInterval(() => { try { diceTick(); } catch (e) { /* fine */ } }, 5000); initShifts();
   initPeers(mod, () => { announce(); hello(true); });
   initSafeword(mod);
   initProfile(mod);
@@ -131,6 +132,7 @@ if (W.__FARMHAND_TEST__) W.__deed = { breach, plea, pleaded, freedomDue, brings,
   askShifts, theirShifts,
   setPlan, dropPlan, shiftPlans, onShift, clockIn, clockOut, shiftPause, shiftTick, letOff, farmSaid,
   offerBrand, takeBrand, refuseBrand, askWitness, witnessBrand, witnessAsks, brandOn, brandOffer, brandsGiven, unbrandThem, askBrand, theirBrand, mayBrand,
+  denial, denied, denyOn, denyOff, farmMay, setFarmMay, cleanDeeds,
   giveOrder, setOrder, orderList, orderPending, orderTick, orderHeard, readWhisper, askOrders, theirOrders, sendOrder, resetGaps, minutesIn, locksSafeword, notes, writeNote, dropNote, readOut, pieces, resetNotes, readingNow, statTick, stateNow, gearNow, statLists, setName, nameFor, nameBreak, namesSafeword, codeOf, readCode, putCode, whoHere, diceTick, challenge, diceAccept, diceGo, diceBackOut, rollDice, readDice, sha256, rollAt, allGames, gameWith, applyStake, _games, _gap,
   rollTurn, myTurn, setAuto, allHouses, _houses, _autoAfter, cleanMake, makeWords, stakeWords, watchDuels, setWatch, reshow, duelNow,
   useKit, kitFor, _useWait, kitTap, verAtLeast, ownKit, buyKit, farmKit, kitWork, money,

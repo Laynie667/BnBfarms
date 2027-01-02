@@ -21,6 +21,8 @@ export const NEVER = {
   "social.forbidBeepMessages": "stops them beepin' the farm for help",
   "speech.forbidOOC": "stops them speakin' out of character",
   "speech.gaggedOOC": "stops them speakin' out of character",
+  // (Jan 2, 2027, Laynie: "On the contracts, where it controls their orgasms, id like that part removed")
+  "body.controlOrgasms": "controls their orgasms (the Deed's denial switch does that now, in their keyholders' hands)",
 };
 
 export const DURATIONS = [
@@ -175,7 +177,8 @@ export function templateRules(depth, who, farm) {
   } else if (depth === "deep") {
     rules["pet.speech"] = speech("Replace", "Medium");
     rules["pet.hearing"] = makeSpec("pet.hearing", { animal: pet.animal, strength: "Light" });
-    rules["body.controlOrgasms"] = makeSpec("body.controlOrgasms", { mode: "Edged" });
+    // (Jan 2, 2027, Laynie: "On the contracts, where it controls their orgasms, id like that part removed": no orgasm rule in
+    // any farm contract; keyholders and the farm's conditioning have the Deed's denial switch instead)
     rules["control.leash"] = makeSpec("control.leash", { minimumRole: "Whitelist" });
     rules["other.summon"] = makeSpec("other.summon", { allowedMembers: summoners, summonText: "summon", delay: "15" });
     rules["control.nickname"] = makeSpec("control.nickname", { nickname: nick });
@@ -186,7 +189,6 @@ export function templateRules(depth, who, farm) {
     // (Oct 24: no forced all fours any more, Laynie: "remove the forced position rule from NHL"; and no Forbid leaving or
     // room list: roam passes and the summon are the fence now, bot/src/parts/10uk-roam.js)
     rules["body.secretOrgasms"] = makeSpec("body.secretOrgasms");
-    rules["body.controlOrgasms"] = makeSpec("body.controlOrgasms", { mode: "Edged" });
     rules["other.summon"] = makeSpec("other.summon", { allowedMembers: summoners, summonText: "summon", delay: "10" });
     rules["control.leash"] = makeSpec("control.leash", { minimumRole: "Whitelist" });
     rules["control.nickname"] = makeSpec("control.nickname", { nickname: nick });

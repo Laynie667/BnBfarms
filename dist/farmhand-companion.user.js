@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Companion
 // @namespace    bnbfarm
-// @version      0.138.4
+// @version      0.138.5
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-companion.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -8688,7 +8688,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   }
 
   // extension/src/version.js
-  var VERSION = "0.138.4";
+  var VERSION = "0.138.5";
 
   // shared/species.js
   var WORDS = {
@@ -19531,7 +19531,9 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
     "social.forbidBeeps": "stops them beepin' the farm for help",
     "social.forbidBeepMessages": "stops them beepin' the farm for help",
     "speech.forbidOOC": "stops them speakin' out of character",
-    "speech.gaggedOOC": "stops them speakin' out of character"
+    "speech.gaggedOOC": "stops them speakin' out of character",
+    // (Jan 2, 2027, Laynie: "On the contracts, where it controls their orgasms, id like that part removed")
+    "body.controlOrgasms": "controls their orgasms (the Deed's denial switch does that now, in their keyholders' hands)"
   };
   var DURATIONS = [
     // (no 1 hour any more: Laynie, Oct 22, "change the minimum contract length to 12 hours, even in the applications";
@@ -19865,19 +19867,6 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
   }
   function contracts(ctx9) {
     const tpl = () => (ctx9.ui.ctTpl || "deep").trim(), who2 = () => (ctx9.ui.ctWho || "").trim(), dur = () => ctx9.ui.ctDur || "1w";
-    const q2 = (v) => /\s/.test(v) ? '"' + v + '"' : v;
-    const when3 = () => {
-      const u = ctx9.ui, p = [];
-      if (u.ctRoom) p.push("room=" + u.ctRoom);
-      if ((u.ctNames || "").trim()) p.push((u.ctNamesMode === "notin" ? "notnames=" : "names=") + q2(u.ctNames.trim()));
-      if ((u.ctMembers || "").trim()) p.push((u.ctMembersMode === "absent" ? "without=" : "with=") + u.ctMembers.trim().replace(/\s+/g, ""));
-      if (u.ctRole) p.push((u.ctRoleMode === "absent" ? "norole=" : "role=") + u.ctRole);
-      if (u.ctFrom && u.ctTo) p.push("time=" + u.ctFrom + "-" + u.ctTo);
-      if ((u.ctOnly || "").trim()) p.push("only=" + u.ctOnly.trim().replace(/\s+/g, ""));
-      return p.length ? " when " + p.join(" ") : "";
-    };
-    const sel = (key3, opts) => h("select", { class: "fhc-sel", onchange: (e) => ctx9.setUi({ [key3]: e.target.value }, true) }, opts.map(([v, l]) => h("option", { value: v, selected: (ctx9.ui[key3] || "") === v ? "selected" : null }, l)));
-    const timeIn = (key3) => h("input", { class: "fhc-in", type: "time", value: ctx9.ui[key3] || "", style: { width: "110px" }, oninput: (e) => ctx9.setUi({ [key3]: e.target.value }, true) });
     const rn = ctx9.s.renewals || [], hrs = (t) => Math.max(1, Math.round((t - Date.now()) / 36e5)) + " h";
     const renewCard = rn.length ? card(
       title("\u{1F4DC} Renewals"),
@@ -19898,37 +19887,12 @@ nav.fhc-seg .fhc-seg-more{padding:0 8px;font-size:15px}
         field("Contract", h("input", { class: "fhc-in", value: ctx9.ui.ctTpl || "deep", placeholder: "fun, deep, nhl, or one of yours", oninput: (e) => ctx9.setUi({ ctTpl: e.target.value }, true) })),
         field("For (name or member number, here in the room)", input("Bessie", "ctWho", ctx9)),
         field("How long", select("ctDur", DURATIONS.map((d) => [d.key, d.label]), ctx9)),
-        h(
-          "details",
-          { style: { margin: "6px 0" } },
-          h("summary", null, "When the rules apply (BC+ conditions: leave empty for always)"),
-          field("Rooms", sel("ctRoom", [["", "Any room"], ["public", "Public rooms only"], ["private", "Private rooms only"]])),
-          field("Room names", h(
-            "div",
-            { class: "fhc-row", style: { padding: "0", border: "none" } },
-            sel("ctNamesMode", [["in", "Only in"], ["notin", "Not in"]]),
-            h("input", { class: "fhc-in", value: ctx9.ui.ctNames || "", placeholder: "farm, barn (part of the name)", oninput: (e) => ctx9.setUi({ ctNames: e.target.value }, true) })
-          )),
-          field("Who's there", h(
-            "div",
-            { class: "fhc-row", style: { padding: "0", border: "none" } },
-            sel("ctMembersMode", [["present", "While one of these is there"], ["absent", "While none of these is there"]]),
-            h("input", { class: "fhc-in", value: ctx9.ui.ctMembers || "", placeholder: "member numbers, like 221397, 232922", oninput: (e) => ctx9.setUi({ ctMembers: e.target.value }, true) })
-          )),
-          field("Their BC+ roles", h(
-            "div",
-            { class: "fhc-row", style: { padding: "0", border: "none" } },
-            sel("ctRoleMode", [["present", "While somebody this close is there"], ["absent", "While nobody this close is there"]]),
-            sel("ctRole", [["", "Anybody"], ["owner", "Owner"], ["lover", "Lover"], ["mistress", "Mistress"], ["whitelist", "Whitelist"], ["friend", "Friend"]])
-          )),
-          field("Time of day", h("div", { class: "fhc-row", style: { padding: "0", border: "none" } }, "from", timeIn("ctFrom"), "to", timeIn("ctTo"))),
-          field("Only these rules (empty: all of them)", h("input", { class: "fhc-in", value: ctx9.ui.ctOnly || "", placeholder: "pet.speech, pet.hearing", oninput: (e) => ctx9.setUi({ ctOnly: e.target.value }, true) }))
-        ),
+        muted("No farm contract touches their orgasms. Denial is a switch in their Deed: their keyholders flip it from their page (Orders, Arousal), and the farm's conditioning can switch it on for a while."),
         h(
           "div",
           null,
-          btn("Preview", () => ctx9.send("contract show " + tpl() + (who2() ? " " + who2() : "") + when3())),
-          btn("Offer it", () => who2() ? ctx9.send("contract offer " + tpl() + " " + who2() + " " + dur() + when3()) : ctx9.hint("Type who it's for first, in the For box."), true)
+          btn("Preview", () => ctx9.send("contract show " + tpl() + (who2() ? " " + who2() : ""))),
+          btn("Offer it", () => who2() ? ctx9.send("contract offer " + tpl() + " " + who2() + " " + dur()) : ctx9.hint("Type who it's for first, in the For box."), true)
         )
       ),
       card(
@@ -42376,8 +42340,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         )
       ),
       card(
-        title("Add a BC+ rule"),
-        muted("Every rule and setting BC+ " + BCPLUS_VERSION + " has. Only values BC+ accepts can be picked."),
+        title("Add a rule"),
+        muted("Every rule and setting a farm contract can hold (it goes to their Deed as the Deed's own). Only values it takes can be picked."),
         field2("Kind", h(
           "select",
           { class: "fhc-sel", onchange: (e) => ctx9.setUi({ dCat: e.target.value, dRule: "" }) },
@@ -42437,9 +42401,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
       section(
         "\u{1F50C} What the farm leans on",
         null,
-        h("div", { class: "fhc-kv" }, h("span", null, "BC+"), chip(b.text, b.has ? b.match ? "good" : "alert" : "alert")),
-        muted("Contracts are checked against BC+ " + BCPLUS_VERSION + ". If the club's BC+ moves on, re-run the catalog tool and rebuild."),
-        b.has ? null : muted("Not loaded here: FUSAM doesn't list BC+ any more. Settings \u203A \u{1F9E9} Add-ons and links puts it in with one click, for anybody."),
+        // (Jan 2, 2027) farm contracts go to the Deed: BC+ is only for somebody who still runs it, so it's no warnin' when it isn't here
+        b.has ? h("div", { class: "fhc-kv" }, h("span", null, "BC+ (only for anybody without the Deed)"), chip(b.text, b.match ? "good" : "alert")) : null,
         h("div", { class: "fhc-kv" }, h("span", null, "BCX summoning (you)"), su === null ? muted("BCX isn't loaded here.") : chip(su.ok ? "ready \xB7 the farm bot is allowed" : su.why, su.ok ? "good" : "alert"))
       )
     ];

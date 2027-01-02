@@ -52,7 +52,7 @@
 */
 import { connect, pick, between, fill, fitting, untag, bodyOf, gearOf, fits as fitsBody } from "../_lib/connect.js";
 import { SPECIES_MORE, MALE, UDDER_KINDS, SCRIPT_MORE, GEAR_SUGGEST } from "./more-lines.js";
-import { parseLibrary, planSession, sessionSteps, lscgSuggestion, farmCompulsion, fillIn, slug, stepName, fits as blockFits, WHEN, KEEP_MS, HANG_CAP_S, LEVELS as LIB_LEVELS } from "../../shared/trance-script.js";
+import { parseLibrary, planSession, sessionSteps, lscgSuggestion, farmCompulsion, fillIn, slug, stepName, fits as blockFits, WHEN, KEEP_MS, HANG_CAP_S, LEVELS as LIB_LEVELS, LSCG } from "../../shared/trance-script.js";
 import { STARTER } from "../../shared/trance-starter.js";
 import { droneBlocks, droneSpecies } from "../../shared/trance-drone.js";   // the drone set (Dec 9, batch 4)
 import { codeOk, normTuning, visorSugg } from "../../shared/visor.js";
@@ -598,6 +598,8 @@ function stepLib(mn, run) {
   run.i++;
   api.later(() => step(mn), Math.max(1, s.gap || 0) * 1000);
 }
+// how long the farm keeps them denied (minutes): after a session, and when a planted trigger with "deny" in it lands
+const DENY_AFTER = { deep: 60, nhl: 180 }, DENY_TRIGGER = { fun: 15, deep: 30, nhl: 60 };
 function finish(mn, run) {
   running.delete(mn);
   if (run.drone && api.droneDone) api.droneDone(mn);   // (back to work: 11h-drone-path.js)
@@ -625,6 +627,10 @@ function finish(mn, run) {
     if (run.by !== mn) api.notice(run.by, "🌀 " + api.name(mn) + " reached conditioning tier " + tier + ".");
   }
   api.save();
+  // (Jan 2, 2027, Laynie: denial switches "that can be triggered from farm conditioning") a Deep session leaves them denied an
+  // hour, No human left three: their Deed's switch, if it lets the farm (farm stock, and its box left ticked)
+  const denyFor = DENY_AFTER[run.level];
+  if (denyFor && api.deny) api.deny(mn, denyFor, "after a " + LEVEL_NAME[run.level] + " session");
   // a word to both of them: how it went, and how far to the next tier
   const next = MILESTONES.find((m) => worth(mn) < m);
   if (run.drone) api.notice(mn, "🤖 Program loaded. " + run.drone.unit + " goes back to its post a little further down (" + LEVEL_NAME[run.level] + ", session " + x.total + (next ? ", " + (next - worth(mn)) + " more to the next tier" : "") + ").");
@@ -902,6 +908,8 @@ connect({
       if (e.ev === "resolved" || e.ev === "fired") {
         const x = all[e.id] || Object.values(all).find((y) => y.s.name === e.name);
         if (x) { x.fired = (x.fired || 0) + 1; if (e.resisted) x.fought = (x.fought || 0) + 1; x.last = Date.now(); if (!e.resisted) landed(mn, x); api.save(); }
+        // a trigger with "deny" in it: their Deed's denial switch too, for a while (Jan 2, 2027)
+        if (x && !e.resisted && api.deny && ((x.s && x.s.instructions) || []).some((i) => i && i.type === LSCG.deny)) api.deny(mn, DENY_TRIGGER[x.level] || 30, "a trigger landed");
         if (!e.resisted) pullAdd(mn, PULL.TRIGGER);   // a trigger that lands feeds the pull
       }
     },

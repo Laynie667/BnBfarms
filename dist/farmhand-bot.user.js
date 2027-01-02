@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.152.10
+// @version      0.153.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -1756,7 +1756,9 @@
     "social.forbidBeeps": "stops them beepin' the farm for help",
     "social.forbidBeepMessages": "stops them beepin' the farm for help",
     "speech.forbidOOC": "stops them speakin' out of character",
-    "speech.gaggedOOC": "stops them speakin' out of character"
+    "speech.gaggedOOC": "stops them speakin' out of character",
+    // (Jan 2, 2027, Laynie: "On the contracts, where it controls their orgasms, id like that part removed")
+    "body.controlOrgasms": "controls their orgasms (the Deed's denial switch does that now, in their keyholders' hands)"
   };
   var DURATIONS = [
     // (no 1 hour any more: Laynie, Oct 22, "change the minimum contract length to 12 hours, even in the applications";
@@ -1921,7 +1923,6 @@
     } else if (depth === "deep") {
       rules["pet.speech"] = speech("Replace", "Medium");
       rules["pet.hearing"] = makeSpec("pet.hearing", { animal: pet.animal, strength: "Light" });
-      rules["body.controlOrgasms"] = makeSpec("body.controlOrgasms", { mode: "Edged" });
       rules["control.leash"] = makeSpec("control.leash", { minimumRole: "Whitelist" });
       rules["other.summon"] = makeSpec("other.summon", { allowedMembers: summoners, summonText: "summon", delay: "15" });
       rules["control.nickname"] = makeSpec("control.nickname", { nickname: nick });
@@ -1930,7 +1931,6 @@
       rules["pet.speech"] = speech("Replace", "Max");
       rules["pet.hearing"] = makeSpec("pet.hearing", { animal: pet.animal, strength: "Heavy" });
       rules["body.secretOrgasms"] = makeSpec("body.secretOrgasms");
-      rules["body.controlOrgasms"] = makeSpec("body.controlOrgasms", { mode: "Edged" });
       rules["other.summon"] = makeSpec("other.summon", { allowedMembers: summoners, summonText: "summon", delay: "10" });
       rules["control.leash"] = makeSpec("control.leash", { minimumRole: "Whitelist" });
       rules["control.nickname"] = makeSpec("control.nickname", { nickname: nick });
@@ -9078,8 +9078,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.152.10";
-  var COMPANION_VERSION = "0.138.4";
+  var VERSION = "0.153.0";
+  var COMPANION_VERSION = "0.138.5";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -16842,13 +16842,6 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const r = rec(mn) || {};
       const who = { name: shortName(mn), species: r.species || "" };
       const rules = tpl.base ? templateRules(tpl.base, who, Object.assign(farmInfo(), { nickname: CFG.CONTRACT_NICKNAME })) : {};
-      let cock = false;
-      try {
-        cock = bodyOf(mn).cock;
-      } catch (e) {
-        cock = !!r.futa || makesSemen(mn);
-      }
-      if (cock && !["male", "nonbinary"].includes(r.gender)) delete rules["body.controlOrgasms"];
       delete rules["chat.forbidLeaving"];
       delete rules["rooms.entry"];
       if (!rules["other.summon"]) {
@@ -16860,6 +16853,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
       for (const id of tpl.remove || []) delete rules[id];
       for (const [id, set] of Object.entries(tpl.add || {}))
         rules[id] = makeSpec(id, Object.assign({}, rules[id] ? rules[id].settings : {}, JSON.parse(JSON.stringify(set))));
+      delete rules["body.controlOrgasms"];
       delete rules["chat.forbidLeaving"];
       delete rules["rooms.entry"];
       rules["items.freeingSelf"] = makeSpec("items.freeingSelf", { allowEasy: false });
@@ -17229,6 +17223,15 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const d = deedNowMap()[mn];
       return !!(d && charFor(mn) && verAtLeast(d.ver, DEED_MIN_VER));
     }
+    const DEED_DENY_VER = "0.34.0";
+    function deedDeny(mn, mins, why, how) {
+      const d = deedNowMap()[mn];
+      if (!d || !charFor(mn) || !verAtLeast(d.ver, DEED_DENY_VER)) return false;
+      const m = Math.max(5, Math.min(240, Math.round(Number(mins) || 30)));
+      enqueue(makeMsg("deedDeny", { on: true, mins: m, how: how === "ruin" ? "ruin" : "edge", why: String(why || "the farm's conditioning").slice(0, 60) }, mn));
+      audit(CFG.BOT_MEMBER, "DEED_DENY", mn + " " + m + "m " + String(why || "").slice(0, 40));
+      return true;
+    }
     const deedContractsOn = () => L2.deedContracts && typeof L2.deedContracts.on === "boolean" ? L2.deedContracts.on : CFG.DEED_CONTRACTS !== false;
     const newDealId = () => {
       let s = "";
@@ -17254,8 +17257,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
             add("senses.animal", { how: s.strength === "Heavy" ? "4" : "2", words: Array.isArray(s.words) ? s.words.slice(0, 40) : [] });
             break;
           case "body.controlOrgasms":
-            add("body.orgasm", { mode: s.mode === "Ruined" ? "ruin" : s.mode === "Unresistable" ? "noresist" : "edge" });
             break;
+          // (Jan 2, 2027: no orgasm clause in a farm contract; the Deed's denial switch instead)
           case "body.secretOrgasms":
             add("body.secret", {});
             break;
@@ -18839,6 +18842,14 @@ The drones never all make it to the case. %u stays as it is, achin'.
           }
         } },
         // (level "nhl": left to run out on its own, Nov 24)
+        deny: (mn, mins, why, how) => {
+          try {
+            return deedDeny(mn, mins, why, how);
+          } catch (e) {
+            return false;
+          }
+        },
+        // (Jan 2, 2027) their Deed's denial switch, for a while (10b2-deed-contracts.js)
         face: (mn, mood, secs) => face(mn, mood, secs),
         sound: (mn, name) => sound(mn, name),
         trance: (mn, level) => trance(mn, level),
@@ -90896,7 +90907,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               const who = plain[2] ? resolveTarget(plain[2]) : sender;
               const c = buildContract(tpl, who || sender, "1w", when);
               const problems = checkContract(c);
-              R(describeContract(c) + "\n\n" + (problems.length ? "\u26A0\uFE0F BC+ wouldn't take it yet:\n\u2022 " + problems.join("\n\u2022 ") : "\u2705 BC+ " + BCPLUS_VERSION + " will take this one as it is."));
+              R(describeContract(c) + "\n\n" + (problems.length ? "\u26A0\uFE0F It won't go yet:\n\u2022 " + problems.join("\n\u2022 ") : "\u2705 Ready to offer: it goes to their Deed."));
               break;
             }
             case "offer": {
@@ -90967,7 +90978,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
             case "check": {
               const t2 = resolveTarget(args[1]);
               if (!t2 || !charFor(t2)) {
-                R("They need to be here in the room for me to ask their BC+, hon.");
+                R("They need to be here in the room for me to look, hon.");
                 break;
               }
               if (privateHolder(t2) && sender !== t2 && !L2.contracts.some((x) => x.mn === t2 && x.by === sender)) {
@@ -90975,7 +90986,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 break;
               }
               enqueue(queryMsg(t2));
-              R("\u{1F4DC} Askin' " + plainName(t2) + "'s BC+ what farm contracts they hold\u2026");
+              R("\u{1F4DC} Lookin' up the farm contracts " + plainName(t2) + " holds\u2026");
               later(() => {
                 const mine = L2.contracts.filter((x) => x.mn === t2 && x.status !== "declined" && contractSeen(x, sender));
                 reply(sender, mine.length ? "\u{1F4DC} " + mine.map(contractLine).join("\n") : plainName(t2) + " holds no farm contracts.", replyCh);
@@ -90987,7 +90998,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               if (sub === "rule" || RULES.has(name)) {
                 const def = RULES.get(name);
                 if (!def) {
-                  R("BC+ has no rule called '" + name + "', sugar. ?contract rules lists them.");
+                  R("There's no contract rule called '" + name + "', sugar. ?contract rules lists them.");
                   break;
                 }
                 R("\u{1F4D8} " + def.name + " (" + def.id + ") \xB7 " + def.category + "\n" + def.description + (def.settings.length ? "\n\nSETTINGS\n" + def.settings.map((s) => "  " + s.name + " \xB7 " + s.type + (s.options ? ": " + s.options.join(" / ") : "") + " \xB7 default " + JSON.stringify(s.default)).join("\n") : "\n\nNo settings.") + (NEVER[def.id] ? "\n\n\u{1F6AB} The farm never uses this one: it " + NEVER[def.id] + "." : ""));
@@ -90995,7 +91006,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               }
               const cats = {};
               for (const d of RULES.values()) if (!name || d.category.toLowerCase() === name) (cats[d.category] = cats[d.category] || []).push(d.id + (NEVER[d.id] ? " \u{1F6AB}" : ""));
-              R("\u{1F4D8} BC+ " + BCPLUS_VERSION + " RULES" + (name ? " \xB7 " + name : "") + "\n" + Object.entries(cats).map(([c, ids]) => c + ": " + ids.join(", ")).join("\n") + "\n\n?contract rule <id> shows its settings.");
+              R("\u{1F4D8} RULES A FARM CONTRACT CAN HOLD" + (name ? " \xB7 " + name : "") + "\n" + Object.entries(cats).map(([c, ids]) => c + ": " + ids.join(", ")).join("\n") + "\n\n?contract rule <id> shows its settings.");
               break;
             }
             case "new": {
@@ -91027,7 +91038,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               }
               const def = RULES.get(id);
               if (!def) {
-                R("BC+ has no rule called '" + id + "', sugar. ?contract rules lists them all.");
+                R("There's no contract rule called '" + id + "', sugar. ?contract rules lists them all.");
                 break;
               }
               if (NEVER[id]) {
@@ -91084,11 +91095,11 @@ Welcome to B&B Farm, hon. \u{1F33E}`
                 break;
               }
               if (sub === "title" && text.length > LIMITS.TITLE) {
-                R("Titles can be " + LIMITS.TITLE + " characters at most in BC+, sugar.");
+                R("Titles can be " + LIMITS.TITLE + " characters at most, sugar.");
                 break;
               }
               if (sub === "terms" && text.length > LIMITS.TERMS) {
-                R("Terms can be " + LIMITS.TERMS + " characters at most in BC+, sugar.");
+                R("Terms can be " + LIMITS.TERMS + " characters at most, sugar.");
                 break;
               }
               tpl[sub] = text;

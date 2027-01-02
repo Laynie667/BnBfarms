@@ -37,11 +37,8 @@
     // filled in when it's offered (see fillWho in shared/bcplus.js)
     const who = { name: shortName(mn), species: r.species || "" };
     const rules = tpl.base ? BCPLUS.templateRules(tpl.base, who, Object.assign(farmInfo(), { nickname: CFG.CONTRACT_NICKNAME })) : {};
-    // Laynie, Oct 23: "anyone with a penis shouldn't have [the control orgasm] rule unless they specifically register as
-    // non binary or as a male. all contracts should have the forbid leaving room rule, as well as keep restraints when
-    // relogging, and return to chatrooms rules." (A template can still drop one of those on purpose: tpl.remove below.)
-    let cock = false; try { cock = bodyOf(mn).cock; } catch(e){ cock = !!r.futa || makesSemen(mn); }
-    if (cock && !["male", "nonbinary"].includes(r.gender)) delete rules["body.controlOrgasms"];
+    // Laynie, Oct 23: "all contracts should have the forbid leaving room rule, as well as keep restraints when relogging, and
+    // return to chatrooms rules." (A template can still drop one of those on purpose: tpl.remove below.)
     // Oct 24: Forbid leaving the room is out, the farm girl is the fence instead (10uk-roam.js): every contract has them ready
     // to be summoned, roam passes let them out an hour at a time, and she fetches them home (Laynie: "pick when they roam,
     // which will need to figure out how to enforce the prevent leaving rules in a different way"). A template can still add it.
@@ -52,6 +49,9 @@
     for (const id of tpl.remove || []) delete rules[id];
     for (const [id, set] of Object.entries(tpl.add || {}))
       rules[id] = BCPLUS.makeSpec(id, Object.assign({}, rules[id] ? rules[id].settings : {}, JSON.parse(JSON.stringify(set))));
+    // (Jan 2, 2027, Laynie: "On the contracts, where it controls their orgasms, id like that part removed") no orgasm rule in
+    // any farm contract, not even one a saved template adds: the Deed's denial switch is there instead
+    delete rules["body.controlOrgasms"];
     // nothin' in a contract may block the roam passes: the farm girl's gate (the Companion) and her summon do the fencin'
     delete rules["chat.forbidLeaving"]; delete rules["rooms.entry"];
     // Laynie, Oct 26: "all contracts need the forbid freeing self rules, and locks cannot be picked rule. and any contracts

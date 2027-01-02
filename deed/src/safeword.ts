@@ -21,11 +21,13 @@ import { diceSafeword } from "./dice";
 import { brandSafeword } from "./brand";
 import { shiftSafeword } from "./shifts";
 import { setsSafeword } from "./addonsets";
+import { denySafeword } from "./denial";
 
 export function safeword(from: "game" | "deed"): void {
   // outside hardcore every Deed on you ends first (its rules go back as they were), then punishments, then the rules
   const deals = hardOn() ? [] : dealsSafeword();
   if (deals.length) note("🕊️ Safeword: " + (deals.length === 1 ? "your Deed " + deals[0] + " is" : "your Deeds " + deals.join(", ") + " are") + " over. The writer's told.");
+  if (denySafeword()) note("🕊️ Safeword: your denial's switched off. You may come.");
   if (ordersSafeword()) note("🕊️ Safeword: the order you'd been given is dropped.");
   if (notesSafeword()) note("🕊️ Safeword: you stop readin' that note out.");
   if (diceSafeword()) note("🕊️ Safeword: the dice stop.");

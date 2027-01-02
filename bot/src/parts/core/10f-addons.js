@@ -261,6 +261,7 @@
       hypnoRest: (mn) => { try { hypnoRest(mn); } catch(e){ /* fine */ } }, hypnoResting: (mn) => { try { return hypnoResting(mn); } catch(e){ return false; } },
       hypnoHold: (mn, what) => { try { return hypnoHold(mn, what); } catch(e){ return ""; } },   // (Dec 8) their own switches: Not now, never by itself, a lull (10uj-echs.js)
       echs: { under: (mn) => echsUnder(mn), say: (mn, t) => echsSay(mn, fitTo(mn, t)), wake: (mn) => echsWake(mn), ask: (mn, why) => echsAsk(mn, CFG.BOT_MEMBER, why || a.name), take: (mn, level) => { const v = echsOf(mn); if (v){ v.taken = a.name; v.nhl = level === "nhl"; } } },   // (level "nhl": left to run out on its own, Nov 24)
+      deny: (mn, mins, why, how) => { try { return deedDeny(mn, mins, why, how); } catch(e){ return false; } },   // (Jan 2, 2027) their Deed's denial switch, for a while (10b2-deed-contracts.js)
       face: (mn, mood, secs) => face(mn, mood, secs), sound: (mn, name) => sound(mn, name), trance: (mn, level) => trance(mn, level), arouse: (mn, n, cap) => arouse(mn, n, cap),   // (stir them up, for add-ons: Conditioning's deeper sessions)
       // time
       later, dayKey, weekKey,

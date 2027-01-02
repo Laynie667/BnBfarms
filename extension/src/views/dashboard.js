@@ -7,7 +7,7 @@
 // The rule picker is built from BC+'s own rule list (shared/bcplus-rules.json), so every setting gets
 // the right kind of control and only values BC+ accepts.
 import { h, card, title, muted, btn, chip, rows, section, toggle } from "../dom.js";
-import { RULES, NEVER, BCPLUS_VERSION } from "../../../shared/bcplus.js";
+import { RULES, NEVER } from "../../../shared/bcplus.js";
 import { bcplusStatus, summonReady } from "../addons.js";
 import { latest } from "./staff.js";
 import { BOT_MEMBER } from "../config.js";
@@ -71,7 +71,7 @@ function contracts(ctx) {
         btn("Save terms", () => !need() && (ctx.ui.dTerms ? ctx.send("contract terms " + nm() + " " + ctx.ui.dTerms) : ctx.hint("Write the terms first."))),
         btn("Farm ends it", () => !need() && ctx.send("contract policy " + nm() + " farm")),
         btn("Either side ends it", () => !need() && ctx.send("contract policy " + nm() + " either")))),
-    card(title("Add a BC+ rule"), muted("Every rule and setting BC+ " + BCPLUS_VERSION + " has. Only values BC+ accepts can be picked."),
+    card(title("Add a rule"), muted("Every rule and setting a farm contract can hold (it goes to their Deed as the Deed's own). Only values it takes can be picked."),
       field("Kind", h("select", { class: "fhc-sel", onchange: (e) => ctx.setUi({ dCat: e.target.value, dRule: "" }) },
         cats.map((c) => h("option", { value: c, selected: c === cat ? "selected" : null }, c)))),
       field("Rule", h("select", { class: "fhc-sel", onchange: (e) => ctx.setUi({ dRule: e.target.value }) },
@@ -108,9 +108,8 @@ function parts(ctx) {
     section("🏅 Feats this week", fw.length ? String(fw.length) : null,
       fw.length ? fw.map((f) => h("div", { class: "fhc-kv" }, h("span", null, f.name), h("span", { class: "fhc-muted" }, f.feat))) : muted("Nobody's earned a feat this week yet.")),
     section("🔌 What the farm leans on", null,
-      h("div", { class: "fhc-kv" }, h("span", null, "BC+"), chip(b.text, b.has ? (b.match ? "good" : "alert") : "alert")),
-      muted("Contracts are checked against BC+ " + BCPLUS_VERSION + ". If the club's BC+ moves on, re-run the catalog tool and rebuild."),
-      b.has ? null : muted("Not loaded here: FUSAM doesn't list BC+ any more. Settings › 🧩 Add-ons and links puts it in with one click, for anybody."),
+      // (Jan 2, 2027) farm contracts go to the Deed: BC+ is only for somebody who still runs it, so it's no warnin' when it isn't here
+      b.has ? h("div", { class: "fhc-kv" }, h("span", null, "BC+ (only for anybody without the Deed)"), chip(b.text, b.match ? "good" : "alert")) : null,
       h("div", { class: "fhc-kv" }, h("span", null, "BCX summoning (you)"), su === null ? muted("BCX isn't loaded here.") : chip(su.ok ? "ready · the farm bot is allowed" : su.why, su.ok ? "good" : "alert"))),
   ];
 }

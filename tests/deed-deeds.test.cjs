@@ -248,6 +248,9 @@ const mate = (p, mn, name) => p.w.ChatRoomCharacter.push({ MemberNumber: mn, Nam
   const fo = FD.dealOf(fc.id);
   ok(fo && fo.st === "offered" && fo.clauses.length === 14 && fo.note.length > 600, "the farm's contract as a Deed: all fourteen clauses and its long terms");
   ok(FD.sign(fc.id) === "" && F.to(BOT, "deedAnswer").pop().ok === true && FD.holds("settings.relog") && FD.ruleState("settings.relog").ct === fc.id, "she signs: the farm's told, and its game settings are held too");
+  // (Jan 2, 2027) the farm's Deeds don't hold her orgasms: that clause is a line sayin' so, with nothin' to break
+  const oc = FD.dealOf(fc.id).clauses[2];
+  ok(!FD.holds("body.orgasm") && oc.k === "text" && /let this clause go/.test(oc.text) && !oc.pi.length && !FD.dealOf(fc.id).clauses.some((k) => k.rule === "body.orgasm"), "its orgasm clause: let go (a line sayin' so), and her orgasms aren't held");
   F.hid(PEER, "deedEnd", { id: fc.id }); F.hid(STRANGER, "deedEnd", { id: fc.id });
   ok(FD.live(FD.dealOf(fc.id)), "farm staff can't end it, nor anybody else");
   FD.dealOf(fc.id).seen = Date.now() - 40 * 86400000; FD.dealTick();

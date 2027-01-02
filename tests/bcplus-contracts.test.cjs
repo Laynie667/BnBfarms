@@ -49,8 +49,12 @@ out("2 BC+ keeps every one exactly ->", same === total, same + "/" + total);
 
 // 3. the checker catches what BC+ would drop or refuse
 const base = () => farm.makeContract({ title: "T", duration: "1w", depth: "deep", who: { name: "Moo", species: "cow" }, farm: farmInfo });
-const c1 = base(); c1.rules["body.controlOrgasms"].settings.mode = "Ask staff first";
-out("3 bad choice caught ->", farm.checkContract(c1).some((p) => /Edged, Ruined, Unresistable/.test(p)));
+const c1 = base(); c1.rules["pet.hearing"].settings.strength = "Ask staff first";
+out("3 bad choice caught ->", farm.checkContract(c1).some((p) => /Only when deafened, Light, Heavy/.test(p)));
+// (Jan 2, 2027) no orgasm control in any farm contract: not in the ready-made ones, and refused if somebody adds it
+out("3 no orgasm control in deep or nhl ->", !base().rules["body.controlOrgasms"], !farm.makeContract({ title: "T", duration: "1w", depth: "nhl", who: { name: "Moo", species: "cow" }, farm: farmInfo }).rules["body.controlOrgasms"]);
+const c1b = base(); c1b.rules["body.controlOrgasms"] = farm.makeSpec("body.controlOrgasms", { mode: "Edged" });
+out("3 orgasm control refused ->", farm.checkContract(c1b).some((p) => /never/.test(p) && /denial switch/.test(p)));
 const c2 = base(); c2.rules["settings.safeword"] = farm.makeSpec("settings.safeword", { value: "Safeword disabled" });
 out("3 safeword rule refused ->", farm.checkContract(c2).some((p) => /never/.test(p)));
 const c3 = base(); c3.rules["made.up"] = farm.makeSpec("made.up");

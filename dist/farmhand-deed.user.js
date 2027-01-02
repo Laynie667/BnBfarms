@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.33.1
+// @version      0.34.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.33.1" : "0.0.0";
+  var VERSION = true ? "0.34.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -3015,9 +3015,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var noisesOf = (species) => NOISES[String(species || "").toLowerCase()] || NOISES[speciesKeyOf(species)] || NOISES.cow;
   function mooify(text, species, share) {
     const say2 = noisesOf(species);
-    const keep4 = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
+    const keep5 = 1 - (typeof share === "number" ? Math.max(0, Math.min(1, share)) : 0.5);
     return String(text).replace(/[A-Za-z']{3,}/g, (w3) => {
-      if (Math.random() < keep4) return w3;
+      if (Math.random() < keep5) return w3;
       const n3 = say2[Math.floor(Math.random() * say2.length)];
       return w3[0] === w3[0].toUpperCase() ? n3[0].toUpperCase() + n3.slice(1) : n3;
     });
@@ -5143,6 +5143,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   var isEnd = (v3) => v3 === "either" || v3 === "writer" || v3 === "keys" || v3 === "farm";
   var isSt = (v3) => v3 === "draft" || v3 === "offered" || v3 === "signed" || v3 === "ended" || v3 === "declined";
+  var FARM_LETS_GO = ["body.orgasm"];
+  var LET_GO = "Your orgasms: the farm let this clause go. Denial is a switch now, in your keyholders' hands (and the farm's conditioning, if you let it).";
+  var letGo = (c3) => ({ k: "text", rule: "", set: {}, text: LET_GO, pi: [], n: c3.n, win: c3.win, again: c3.again });
   function cleanDeal(id, raw) {
     const x2 = raw && typeof raw === "object" ? raw : null;
     if (!x2 || !DEAL_ID.test(id)) return null;
@@ -5152,7 +5155,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       codes += n3;
       return codes <= 48e3;
     });
-    const clauses = (Array.isArray(x2.clauses) ? x2.clauses : []).slice(0, MAX_CLAUSES).map((c3) => cleanClause(c3, puns.length)).filter((c3) => !!c3);
+    const clauses = (Array.isArray(x2.clauses) ? x2.clauses : []).slice(0, MAX_CLAUSES).map((c3) => cleanClause(c3, puns.length)).filter((c3) => !!c3).map((c3) => x2.writer === BOT && c3.k === "rule" && FARM_LETS_GO.includes(c3.rule) ? letGo(c3) : c3);
     const rules = clauses.filter((c3) => c3.k === "rule").map((c3) => c3.rule);
     if (new Set(rules).size !== rules.length) return null;
     const T4 = 4e12;
@@ -5191,6 +5194,22 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       const c3 = cleanDeal(k3, side[k3]);
       if (c3) side[k3] = c3;
       else delete side[k3];
+    }
+    for (const id of FARM_LETS_GO) {
+      const s3 = st().rules[id], c3 = s3 && s3.ct ? mine()[s3.ct] : void 0;
+      if (!c3 || c3.writer !== BOT) continue;
+      const w3 = c3.was[id];
+      if (w3 && typeof w3 === "object") {
+        const r3 = JSON.parse(JSON.stringify(w3));
+        delete r3.ct;
+        st().rules[id] = r3;
+      } else delete st().rules[id];
+      delete c3.was[id];
+      add(BOT, "deed", "the farm let go of the orgasm clause in \u201C" + c3.title + "\u201D");
+      try {
+        takeOver(id, c3.id);
+      } catch (e3) {
+      }
     }
     for (const s3 of Object.values(st().rules)) if (s3.ct && !live(mine()[s3.ct])) delete s3.ct;
     trim();
@@ -6928,14 +6947,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return false;
   }
   function diceTick() {
-    const ids = String(memo("dice.made") || "").split(",").filter((x2) => x2), keep4 = [];
+    const ids = String(memo("dice.made") || "").split(",").filter((x2) => x2), keep5 = [];
     const run = punRunning(), runIds = new Set(run.map((r3) => r3.id));
     for (const id of ids) {
       if (runIds.has(id) || !forgetPun(id)) {
-        if (punOf(id)) keep4.push(id);
+        if (punOf(id)) keep5.push(id);
       }
     }
-    if (keep4.join(",") !== ids.join(",")) remember("dice.made", keep4.join(","));
+    if (keep5.join(",") !== ids.join(",")) remember("dice.made", keep5.join(","));
     const t3 = Date.now();
     for (const g2 of Object.values(games)) {
       if ((g2.st === "asked" || g2.st === "offered" || g2.st === "ready") && now() - g2.at > 15 * 6e4) {
@@ -8404,7 +8423,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       setSaid("Read " + where + ": " + outfitWords(r3.pieces) + (r3.skipped ? " (" + r3.skipped + " left out: the game doesn't know them, or there were too many)" : "") + ".");
     };
     const pieces2 = from === "code" && typeof m3.code === "string" && m3.code ? onlyKinds(readOutfit(m3.code).pieces, kinds) : [];
-    const tick2 = (k3, on2) => put2({ kinds: on2 ? [.../* @__PURE__ */ new Set([...kinds, k3])] : kinds.filter((x2) => x2 !== k3) });
+    const tick3 = (k3, on2) => put2({ kinds: on2 ? [.../* @__PURE__ */ new Set([...kinds, k3])] : kinds.filter((x2) => x2 !== k3) });
     return /* @__PURE__ */ u2("div", { children: [
       props.worn !== false && /* @__PURE__ */ u2("label", { class: "tick", children: [
         /* @__PURE__ */ u2("input", { type: "radio", name: "outfrom", checked: from === "worn", onChange: () => put2({ from: "worn" }) }),
@@ -8441,7 +8460,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("div", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Which of it" }),
         /* @__PURE__ */ u2("div", { class: "row", children: ["item", "cloth", "body"].map((k3) => /* @__PURE__ */ u2("label", { class: "tick", children: [
-          /* @__PURE__ */ u2("input", { type: "checkbox", checked: kinds.includes(k3), onChange: (e3) => tick2(k3, ticked(e3)) }),
+          /* @__PURE__ */ u2("input", { type: "checkbox", checked: kinds.includes(k3), onChange: (e3) => tick3(k3, ticked(e3)) }),
           " ",
           KIND_WORDS[k3]
         ] })) })
@@ -12410,12 +12429,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           return;
         }
         if (mode === "ruin") {
-          const keep4 = W.Player.Effect;
-          W.Player.Effect = (keep4 || []).concat("DenialMode", "RuinOrgasms");
+          const keep5 = W.Player.Effect;
+          W.Player.Effect = (keep5 || []).concat("DenialMode", "RuinOrgasms");
           try {
             return next2(args);
           } finally {
-            W.Player.Effect = keep4;
+            W.Player.Effect = keep5;
           }
         }
         if (mode === "noresist") W.ActivityOrgasmGameResistCount = 496.5;
@@ -12451,6 +12470,113 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       return r3;
     });
+  }
+
+  // deed/src/denial.ts
+  var FARM_MAX = 240;
+  var MAX_MINS2 = 7 * 24 * 60;
+  var OFF = { on: false, by: 0, at: 0, until: 0, how: "edge", why: "" };
+  function denial() {
+    let d3 = {};
+    try {
+      d3 = JSON.parse(String(st().memo.deny || "{}")) || {};
+    } catch (e3) {
+      d3 = {};
+    }
+    if (!d3.on) return { ...OFF };
+    return { on: true, by: Number(d3.by) || 0, at: Number(d3.at) || 0, until: Number(d3.until) || 0, how: d3.how === "ruin" ? "ruin" : "edge", why: oneLine(d3.why || "", 60) };
+  }
+  var keep = (d3) => {
+    if (d3.on) st().memo.deny = JSON.stringify(d3);
+    else delete st().memo.deny;
+    save();
+    changed();
+  };
+  var denied = () => {
+    const d3 = denial();
+    return d3.on && (!d3.until || now() < d3.until);
+  };
+  var farmMay = () => st().memo.denyFarm !== false;
+  function setFarmMay(on2) {
+    if (on2) delete st().memo.denyFarm;
+    else st().memo.denyFarm = false;
+    save();
+    changed();
+  }
+  var span2 = (mins5) => mins5 >= 1440 && mins5 % 1440 === 0 ? mins5 / 1440 + " day" + (mins5 === 1440 ? "" : "s") : mins5 >= 60 && mins5 % 60 === 0 ? mins5 / 60 + " hour" + (mins5 === 60 ? "" : "s") : mins5 + " minute" + (mins5 === 1 ? "" : "s");
+  var leftWords = (d3) => !d3.until ? "till it's switched off" : "for " + span2(Math.max(1, Math.ceil((d3.until - now()) / 6e4))) + " more";
+  function denyOn(by, mins5, how, why, quiet2) {
+    const m3 = Math.max(0, Math.min(MAX_MINS2, Math.round(Number(mins5) || 0)));
+    const cur2 = denial(), t3 = now();
+    const d3 = { on: true, by, at: t3, until: m3 ? t3 + m3 * 6e4 : 0, how, why: oneLine(why, 60) };
+    if (by === BOT && cur2.on && (!cur2.until || cur2.until >= d3.until)) return "";
+    keep(d3);
+    const words2 = (how === "ruin" ? "ruined, every one" : "held on the edge") + ", " + leftWords(d3);
+    if (quiet2) return "switches your denial on: no comin'. You're " + words2 + ".";
+    note("\u{1F512} " + (by === BOT ? "The farm" : who(by)) + " switches your denial on" + (d3.why ? " (" + d3.why + ")" : "") + ": no comin'. You're " + words2 + ".");
+    add(by, "order", (by === BOT ? "the farm" : nameOf(by)) + " switched denial on" + (d3.why ? " (" + d3.why + ")" : "") + ", " + leftWords(d3));
+    return "switches your denial on: " + words2 + ".";
+  }
+  function denyOff(by, why, quiet2) {
+    const cur2 = denial();
+    if (!cur2.on) return false;
+    keep({ ...OFF });
+    if (quiet2) return true;
+    note("\u{1F513} " + (by === me() ? "Your denial's over" : (by === BOT ? "The farm" : who(by)) + " switches your denial off") + (why ? " (" + why + ")" : "") + ". You may come again.");
+    add(by, "order", (by === me() ? "denial ran out" : (by === BOT ? "the farm" : nameOf(by)) + " switched denial off") + (why ? " (" + why + ")" : ""));
+    return true;
+  }
+  var letOnce = 0;
+  function allowOne() {
+    letOnce = Date.now();
+  }
+  function onDenyMsg(m3, mayFarm) {
+    if (m3.type !== "deedDeny") return false;
+    if (m3.from !== BOT || !farmMay() || !mayFarm() || m3.on !== true) return true;
+    const mins5 = Math.max(5, Math.min(FARM_MAX, Math.round(Number(m3.mins) || 30)));
+    denyOn(BOT, mins5, m3.how === "ruin" ? "ruin" : "edge", oneLine(m3.why, 60) || "the farm's conditioning");
+    return true;
+  }
+  function denySafeword() {
+    const d3 = denial();
+    if (!d3.on || hardOn() && d3.by !== BOT) return false;
+    keep({ ...OFF });
+    add(me(), "order", "denial off: the safeword");
+    return true;
+  }
+  function tick2() {
+    const d3 = denial();
+    if (d3.on && d3.until && now() >= d3.until) denyOff(me());
+  }
+  function initDenial(mod2) {
+    try {
+      mod2.hookFunction("ActivityOrgasmPrepare", 6, (args, next2) => {
+        const C4 = args[0];
+        if (!C4 || typeof C4.IsPlayer !== "function" || !C4.IsPlayer() || !denied()) return next2(args);
+        if (letOnce && Date.now() - letOnce < 5e3) {
+          letOnce = 0;
+          return next2(args);
+        }
+        if (denial().how === "ruin") {
+          const was = W.Player.Effect;
+          W.Player.Effect = (was || []).concat("DenialMode", "RuinOrgasms");
+          try {
+            return next2(args);
+          } finally {
+            W.Player.Effect = was;
+          }
+        }
+        if (C4.ArousalSettings) C4.ArousalSettings.Progress = 95;
+        return void 0;
+      });
+    } catch (e3) {
+    }
+    setInterval(() => {
+      try {
+        tick2();
+      } catch (e3) {
+      }
+    }, 5e3);
   }
 
   // deed/src/orders.ts
@@ -12508,6 +12634,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     { id: "ruin", label: "Ruin it", words: ["ruin", "orgasm ruined", "ruined"], def: "key", group: "arousal", about: "Right to the edge, and ruined." },
     { id: "calm", label: "Calm down", words: ["calm", "calm down", "orgasm stop"], def: "key", group: "arousal", about: "Your arousal back to nothin'." },
     { id: "arousal", label: "Set arousal", words: ["arousal"], def: "key", group: "arousal", about: "Your meter set where they say (100 is an orgasm)." },
+    // (Jan 2, 2027) the denial switch (denial.ts): the farm's conditioning may switch it on too, if the farm may give it
+    { id: "deny", label: "Denial on", words: ["deny", "denial on", "deny on"], def: "key", group: "arousal", about: "No comin': held on the edge (or ruined) till it's switched off, or for so long." },
+    { id: "undeny", label: "Denial off", words: ["undeny", "denial off", "deny off"], def: "key", group: "arousal", about: "Your denial switched off: you may come again." },
     { id: "goto", label: "Go to a room", words: ["goto", "go to", "goandwait"], def: "owner", group: "rooms", about: "Off to the room they name, and wait there. If it isn't there, it's made: private, with you and them as its admins." },
     { id: "cell", label: "The cell", words: ["cell"], def: "off", group: "timeout", about: "The club's isolation cell, up to an hour. Nothin' gets you out before the time's up, not even your safeword: it's the game's own." },
     { id: "asylum", label: "The asylum", words: ["asylum"], def: "off", group: "timeout", about: "Locked in the asylum, up to a week (its chat rooms still work, and so does your safeword there)." },
@@ -12661,12 +12790,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       G2().ActivityOrgasmPrepare(W.Player);
       return;
     }
-    const P4 = W.Player, keep4 = P4.Effect;
-    P4.Effect = (keep4 || []).concat("DenialMode", "RuinOrgasms");
+    const P4 = W.Player, keep5 = P4.Effect;
+    P4.Effect = (keep5 || []).concat("DenialMode", "RuinOrgasms");
     try {
       G2().ActivityOrgasmPrepare(W.Player, true);
     } finally {
-      P4.Effect = keep4;
+      P4.Effect = keep5;
     }
   }
   function minutesIn(text, n3) {
@@ -12680,7 +12809,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return any ? m3 : 0;
   }
-  var span2 = (mins5) => mins5 === 60 ? "an hour" : mins5 === 1440 ? "a day" : mins5 === 10080 ? "a week" : mins5 >= 1440 && mins5 % 1440 === 0 ? mins5 / 1440 + " day" + (mins5 === 1440 ? "" : "s") : mins5 >= 60 && mins5 % 60 === 0 ? mins5 / 60 + " hour" + (mins5 === 60 ? "" : "s") : mins5 + " minute" + (mins5 === 1 ? "" : "s");
+  var span3 = (mins5) => mins5 === 60 ? "an hour" : mins5 === 1440 ? "a day" : mins5 === 10080 ? "a week" : mins5 >= 1440 && mins5 % 1440 === 0 ? mins5 / 1440 + " day" + (mins5 === 1440 ? "" : "s") : mins5 >= 60 && mins5 % 60 === 0 ? mins5 / 60 + " hour" + (mins5 === 60 ? "" : "s") : mins5 + " minute" + (mins5 === 1 ? "" : "s");
   var clockNow = () => Number(W.CurrentTime) || Date.now();
   var logV = (name, group) => {
     try {
@@ -12752,8 +12881,18 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         sayAsDeed(() => W.ServerSend("ChatRoomChat", { Content: arg, Type: "Chat" }));
       } };
     }
+    if (id === "undeny") return denyOff(from, "", true) ? { ok: true, said: "switches your denial off. You may come again.", log: "denial off" } : no("none", "'s denial isn't on.");
+    if (id === "deny") {
+      const ruin = /\bruin(ed|s)?\b/i.test(arg), mins5 = minutesIn(arg.replace(/\b(ruin(ed|s)?|edge|on)\b/gi, "").trim(), n3);
+      if (mins5 > MAX_MINS2) return no("noarg", "'s Deed: denial's a week at most with a time on it (no time: till it's switched off).");
+      return { ok: true, said: denyOn(from, mins5, ruin ? "ruin" : "edge", "", true), log: "denial on" + (ruin ? ", ruined" : "") + (mins5 ? " for " + span3(mins5) : " till switched off") };
+    }
     if (d3.group === "arousal") {
       if (!meterOn()) return no("nometer", "'s arousal meter isn't on.");
+      if ((id === "climax" || id === "ruin" || id === "arousal" && Number(n3) >= 100) && denied()) {
+        if (!mayOrder(from, "undeny")) return no("denied", "'s denial is on, and liftin' it isn't yours.");
+        allowOne();
+      }
       if ((id === "climax" || id === "ruin" || id === "arousal" && Number(n3) >= 100) && holds("body.orgasm") && setting("body.orgasm", "mode") === "edge") return no("rule", "'s Rule book keeps her on the edge.");
       if (id !== "calm" && ar().OrgasmTimer) return no("busy", " is already comin'.");
       if (id === "edge") {
@@ -12804,19 +12943,19 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         return { ok: true, said: id === "asylum" ? "lets you out of the asylum." : "gives your keys back.", log: id === "asylum" ? "out of the asylum" : "keys back" };
       }
       const max = id === "cell" ? CELL_MAX : AWAY_MAX, mins5 = minutesIn(arg, n3);
-      if (!(mins5 >= 1 && mins5 <= max)) return no("noarg", "'s Deed: how long? 1 minute to " + span2(max) + ".");
+      if (!(mins5 >= 1 && mins5 <= max)) return no("noarg", "'s Deed: how long? 1 minute to " + span3(max) + ".");
       const until = clockNow() + mins5 * 6e4;
       if (id === "keys") {
         G2().LogAdd("KeyDeposit", "Cell", until, true);
         keepLock("keys", until);
-        tellRoom2("A nurse takes every key " + myNick2() + " has, for " + span2(mins5) + ", on " + nameOf(from) + "'s word.");
-        return { ok: true, said: "has every key you hold locked away, for " + span2(mins5) + ".", log: "keys away for " + span2(mins5) };
+        tellRoom2("A nurse takes every key " + myNick2() + " has, for " + span3(mins5) + ", on " + nameOf(from) + "'s word.");
+        return { ok: true, said: "has every key you hold locked away, for " + span3(mins5) + ".", log: "keys away for " + span3(mins5) };
       }
       if (!W.ChatRoomData) return no("cant", " isn't in a room just now.");
       if (id === "cell") {
         keepLock("cell", until);
-        tellRoom2("Two maids grab " + myNick2() + " and lock her in a timer cell for " + span2(mins5) + ", on " + nameOf(from) + "'s word.");
-        return { ok: true, said: "has the maids lock you in the cell, for " + span2(mins5) + ".", log: "the cell for " + span2(mins5), then: () => {
+        tellRoom2("Two maids grab " + myNick2() + " and lock her in a timer cell for " + span3(mins5) + ", on " + nameOf(from) + "'s word.");
+        return { ok: true, said: "has the maids lock you in the cell, for " + span3(mins5) + ".", log: "the cell for " + span3(mins5), then: () => {
           outOfRoom();
           try {
             G2().CellLock(mins5);
@@ -12825,11 +12964,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         } };
       }
       keepLock("asylum", until);
-      tellRoom2("Two nurses take " + myNick2() + " away to the asylum for " + span2(mins5) + ", on " + nameOf(from) + "'s word.");
+      tellRoom2("Two nurses take " + myNick2() + " away to the asylum for " + span3(mins5) + ", on " + nameOf(from) + "'s word.");
       return {
         ok: true,
-        said: "has the nurses lock you in the asylum, for " + span2(mins5) + ".",
-        log: "the asylum for " + span2(mins5),
+        said: "has the nurses lock you in the asylum, for " + span3(mins5) + ".",
+        log: "the asylum for " + span3(mins5),
         then: () => {
           G2().LogAdd("Committed", "Asylum", until, true);
           outOfRoom();
@@ -12843,9 +12982,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (id === "timeleft") {
       const t0 = clockNow(), bits = [];
       const a3 = logV("Committed", "Asylum"), k3 = logV("KeyDeposit", "Cell"), g2 = logV("ForceGGTS", "Asylum");
-      if (a3 > t0) bits.push("the asylum: " + span2(Math.ceil((a3 - t0) / 6e4)));
-      if (k3 > t0) bits.push("keys back in " + span2(Math.ceil((k3 - t0) / 6e4)));
-      if (g2 > 0) bits.push("GGTS still to do: " + span2(Math.ceil(g2 / 6e4)));
+      if (a3 > t0) bits.push("the asylum: " + span3(Math.ceil((a3 - t0) / 6e4)));
+      if (k3 > t0) bits.push("keys back in " + span3(Math.ceil((k3 - t0) / 6e4)));
+      if (g2 > 0) bits.push("GGTS still to do: " + span3(Math.ceil(g2 / 6e4)));
       const say2 = myNick2() + ": " + (bits.length ? bits.join("; ") : "nothin' left on any of it") + ".";
       return { ok: true, said: "asks how long's left. They're told.", log: "time left", reply: say2 };
     }
@@ -13009,6 +13148,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     changed();
     return "";
   }
+  function ordersFor(mn) {
+    const out = { list: orderList(mn).filter((x2) => x2.may || may(mn, "orders")), set: may(mn, "orders") };
+    if (mayOrder(mn, "deny") || mayOrder(mn, "undeny")) {
+      const d3 = denial();
+      out.deny = { on: denied(), until: d3.on ? d3.until : 0, how: d3.how, by: d3.on ? d3.by : 0 };
+    }
+    return out;
+  }
   function orderList(mn) {
     return ORDERS.map((d3) => ({ id: d3.id, label: d3.label, min: minOf(d3.id), may: mayOrder(mn, d3.id) }));
   }
@@ -13034,13 +13181,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     if (m3.type === "deedOrdersAsk") {
       if (rankOf(m3.from) === "blocked") return true;
-      sendTo(m3.from, "deedOrders", { list: orderList(m3.from).filter((x2) => x2.may || may(m3.from, "orders")), set: may(m3.from, "orders") });
+      sendTo(m3.from, "deedOrders", ordersFor(m3.from));
       return true;
     }
     if (m3.type === "deedOrderSet") {
       const w3 = setOrder(m3.from, String(m3.o || ""), String(m3.min || ""));
       sendTo(m3.from, "deedOrderSaid", { o: String(m3.o || ""), ok: !w3, why: w3 });
-      if (!w3) sendTo(m3.from, "deedOrders", { list: orderList(m3.from).filter((x2) => x2.may || may(m3.from, "orders")), set: may(m3.from, "orders") });
+      if (!w3) sendTo(m3.from, "deedOrders", ordersFor(m3.from));
       return true;
     }
     if (m3.type === "deedOrders") {
@@ -13049,7 +13196,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         const o3 = x2 && typeof x2 === "object" ? x2 : {};
         return { id: oneLine(o3.id, 10), label: oneLine(o3.label, 40), may: o3.may === true, min: oneLine(o3.min, 10) };
       }).filter((x2) => byId2(x2.id));
-      theirs11[m3.from] = { at: Date.now(), list: list3, set: m3.set === true };
+      const dn = m3.deny && typeof m3.deny === "object" ? m3.deny : null;
+      theirs11[m3.from] = { at: Date.now(), list: list3, set: m3.set === true, ...dn ? { deny: { on: dn.on === true, until: Number(dn.until) || 0, how: dn.how === "ruin" ? "ruin" : "edge", by: Number(dn.by) || 0 } } : {} };
       changed();
       return true;
     }
@@ -13082,6 +13230,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (restLow === "stop") return { o: "calm", text: "" };
       if (/^\d+$/.test(restLow)) return { o: "arousal", text: "", n: parseInt(restLow, 10) };
     }
+    if (head === "deny" || head === "denial") return /^(off|stop|over|lift(ed)?)$/.test(restLow) ? { o: "undeny", text: "" } : { o: "deny", text: rest };
     if (head === "arousal") return { o: "arousal", text: "", n: /^\d+$/.test(restLow) ? parseInt(restLow, 10) : -1 };
     if (head === "goto" || head === "goandwait") return { o: "goto", text: rest, n: head === "goandwait" ? 1 : 0 };
     if (head === "cell" || head === "asylum" || head === "keys" || head === "keydeposit") return { o: head === "keydeposit" ? "keys" : head, text: rest };
@@ -13144,6 +13293,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     mouth: " close|open|wide|tongue|smile",
     emoticon: " hearts|sleep|\u2026",
     arousal: " <0 to 100>",
+    deny: " [ruin] [time] (no time: till it's switched off)",
     goto: " <room> (or !goandwait: made if it isn't there)",
     cell: " <minutes>",
     asylum: " <time>|cancel",
@@ -13179,6 +13329,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           "."
         ] })
       ] }),
+      /* @__PURE__ */ u2(DenialCard, { mine: mine3 }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: "Who may give which" }),
         !mine3 && /* @__PURE__ */ u2("p", { class: "muted", children: `That isn't yours to change just now (your Ties say who may: "Say who may give which order").` }),
@@ -13221,8 +13372,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     ] });
   }
   function Pad(props) {
-    const { mn, may: can, line, setLine } = props, off = !here(mn);
+    const { mn, may: can, line, setLine, deny } = props, off = !here(mn);
     const [count3, setCount] = d2(5), [level, setLevel] = d2(50), [room2, setRoom] = d2(""), [make, setMake] = d2(true), [mins5, setMins] = d2(15), [emo, setEmo] = d2("hearts");
+    const [dmins, setDmins] = d2(0), [druin, setDruin] = d2(false);
+    const flip = (id, text, n3) => {
+      sendOrder(mn, id, text, n3);
+      setTimeout(() => askOrders(mn), 1500);
+      draw();
+    };
+    const dOn = !!deny && deny.on && (!deny.until || deny.until > now());
     const go3 = (id, text, n3) => {
       sendOrder(mn, id, text, n3);
       draw();
@@ -13286,8 +13444,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           B5("thank", "Thank me")
         ] })
       ] }),
-      any(["edge", "climax", "ruin", "calm", "arousal"]) && /* @__PURE__ */ u2("details", { class: "pad", children: [
+      any(["edge", "climax", "ruin", "calm", "arousal", "deny", "undeny"]) && /* @__PURE__ */ u2("details", { class: "pad", open: dOn || void 0, children: [
         /* @__PURE__ */ u2("summary", { children: GROUPS2.arousal }),
+        any(["deny", "undeny"]) && /* @__PURE__ */ u2("div", { class: "row", children: [
+          /* @__PURE__ */ u2("span", { class: "muted", children: "\u{1F512} Denial: " + (!deny ? "ask again to see it" : dOn ? "on, " + (deny.how === "ruin" ? "ruined" : "on the edge") + ", " + (deny.until ? Math.max(1, Math.ceil((deny.until - now()) / 6e4)) + " min left" : "till it's switched off") + (deny.by === BOT ? " (the farm)" : deny.by === me() ? " (yours)" : deny.by ? " (" + nameOf(deny.by) + ")" : "") : "off") }),
+          can("deny") && /* @__PURE__ */ u2("select", { "aria-label": "Denial for how long", value: String(dmins), onChange: (e3) => setDmins(parseInt(e3.currentTarget.value, 10)), children: [
+            /* @__PURE__ */ u2("option", { value: "0", children: "till I switch it off" }),
+            TIMES.map(([w3, m3]) => /* @__PURE__ */ u2("option", { value: String(m3), children: w3 }))
+          ] }),
+          can("deny") && /* @__PURE__ */ u2("label", { class: "row", children: [
+            /* @__PURE__ */ u2("input", { type: "checkbox", checked: druin, onChange: (e3) => setDruin(e3.currentTarget.checked) }),
+            " ruin them (not just the edge)"
+          ] }),
+          can("deny") && /* @__PURE__ */ u2("button", { class: "btn", disabled: off, title: "They can't come till it's switched off (or the time runs out)", onClick: () => flip("deny", druin ? "ruin" : "", dmins), children: dOn ? "Switch it on again" : "Switch denial on" }),
+          can("undeny") && /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !!deny && !dOn, onClick: () => flip("undeny"), children: "Switch it off" })
+        ] }),
         /* @__PURE__ */ u2("div", { class: "row", children: [
           B5("edge", "Edge"),
           B5("climax", "Make them come"),
@@ -13338,7 +13509,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("h2", { children: "\u{1F42E} Orders" }),
       !T4 && /* @__PURE__ */ u2("p", { class: "muted", children: "Their Deed says which orders you may give them. Without the Deed, whisper them: !kneel, !stand, !say and the line\u2026" }),
       T4 && !T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2("p", { class: "muted", children: "They take no orders from you." }),
-      T4 && T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2(Pad, { mn, may: (id) => T4.list.some((x2) => x2.may && x2.id === id), line, setLine }),
+      T4 && T4.list.some((x2) => x2.may) && /* @__PURE__ */ u2(Pad, { mn, may: (id) => T4.list.some((x2) => x2.may && x2.id === id), line, setLine, deny: T4.deny }),
       T4 && T4.set && /* @__PURE__ */ u2("details", { children: [
         /* @__PURE__ */ u2("summary", { children: "Who may give which (you may change it, up to your own place)" }),
         /* @__PURE__ */ u2("ul", { class: "list", children: T4.list.map((x2) => /* @__PURE__ */ u2("li", { children: [
@@ -13348,6 +13519,23 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       A2 && A2.from === mn && /* @__PURE__ */ u2("div", { class: "say", children: A2.done ? (A2.ok ? "Done: " : "Missed: ") + nameOfOrder(A2.o) : A2.ok ? A2.why || "Order given: " + nameOfOrder(A2.o) + "." : A2.why || "Not taken." }),
       /* @__PURE__ */ u2("button", { class: "btn", disabled: !ok, title: ok ? "" : "In the same room, and they need the Deed", onClick: () => askOrders(mn), children: T4 ? "Ask again" : "See what orders they take" })
+    ] });
+  }
+  function DenialCard(props) {
+    const d3 = denial(), on2 = denied();
+    return /* @__PURE__ */ u2("div", { class: "card", children: [
+      /* @__PURE__ */ u2("h2", { children: "\u{1F512} Denial" }),
+      /* @__PURE__ */ u2("p", { children: on2 ? "On: " + (d3.how === "ruin" ? "every orgasm ruined" : "held on the edge") + ", " + leftWords(d3) + (d3.by === BOT ? " (the farm" + (d3.why ? ": " + d3.why : "") + ")" : d3.by ? " (" + nameOf(d3.by) + ")" : "") + "." : "Off: you may come." }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: `A switch in the hands of whoever may give "Denial on" and "Denial off" below (your keyholders, to start with): from their Deed's page for you, or whispered, "!deny 2h", "!deny ruin", "!undeny". Their "Make them come" still works. Your safeword switches it off (in hardcore, only the farm's).` }),
+      /* @__PURE__ */ u2("label", { class: "row", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", disabled: !props.mine, checked: farmMay(), onChange: (e3) => {
+          setFarmMay(e3.currentTarget.checked);
+          draw();
+        } }),
+        ` The farm's conditioning may switch it on for a while (a deep session, a trigger that lands: four hours at most, and only while the farm may give you "Denial on": farm stock, to start with; `,
+        mayOrder(BOT, "deny") ? "it may just now" : "it may not just now",
+        ")"
+      ] })
     ] });
   }
 
@@ -14066,7 +14254,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return { comp: {}, disp: { off: {} }, set: {} };
   }
-  var keep = (b2) => {
+  var keep2 = (b2) => {
     const s3 = JSON.stringify(b2);
     if (s3.length < 2e4) st().memo[KEY2] = s3;
   };
@@ -14093,7 +14281,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (typeof dw.who === "string") b2.set["d:who"] = dw.who;
     if (typeof dw.clock === "string") b2.set["d:clock"] = dw.clock;
     for (const [id, v3] of Object.entries(dw.off || {})) b2.set["d:off:" + id] = v3;
-    keep(b2);
+    keep2(b2);
   }
   function cleanComp(v3) {
     const out = {}, o3 = v3 && typeof v3 === "object" ? v3 : {};
@@ -14335,6 +14523,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.34", what: [
+      "The denial switch. Whoever may give \u201CDenial on\u201D and \u201CDenial off\u201D (your keyholders, to start with) flips it from their Deed's page for you (Orders, Arousal): for so long or till they switch it off, held on the edge or every one ruined. Whispered too: !deny, !deny 2h, !deny ruin 30m, !undeny. Their \u201CMake them come\u201D still works, one at a time.",
+      "The farm's conditioning can switch it on for a while: an hour after a Deep session, three after No human left, a little while when a trigger with deny in it lands. Only for farm stock, four hours at most, and it never cuts a longer one short. Untick it on your Orders page if you'd rather it didn't.",
+      "The farm's contracts don't hold your orgasms any more. One you've signed already lets that clause go by itself, and your orgasm rule goes back how it was before.",
+      "Your safeword switches denial off (in hardcore, only the farm's)."
+    ] },
     { v: "0.32", what: [
       "Challenge somebody to super dice from the Dice screen: a drop-down of everybody in your room (those whose Deed has answered marked \u2705), and their challenge card opens right there.",
       "The Companion's \u{1FAA4} Play tab has a \u{1F3B2} Super dice row: pick who, and the challenge opens in the Deed with them picked."
@@ -14585,7 +14779,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var rooms = () => st().rooms;
   var roomList = () => Object.entries(st().rooms).sort((a3, b2) => b2[1].at - a3[1].at);
   var newId5 = () => "r" + Math.random().toString(36).slice(2, 10).padEnd(8, "0");
-  function keep2(name, s3, map) {
+  function keep3(name, s3, map) {
     if (Object.keys(rooms()).length >= MAX_ROOMS) return "You've " + MAX_ROOMS + " rooms kept already: let one go first.";
     const code = encode(s3);
     if (!code) return "The game's packer isn't here, so the room can't be kept.";
@@ -14598,12 +14792,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function keepRoom(name, withMap) {
     const s3 = roomNow(withMap);
     if (!s3) return "You need to be in a room to keep it.";
-    return keep2(name || s3.Name, s3, withMap && !!s3.MapData.Tiles);
+    return keep3(name || s3.Name, s3, withMap && !!s3.MapData.Tiles);
   }
   function keepCode(name, code) {
     const s3 = decode(code);
     if (!s3) return "That isn't a room code the game gave: in the room editor, Export copies one.";
-    return keep2(name || s3.Name, s3, !!s3.MapData.Tiles);
+    return keep3(name || s3.Name, s3, !!s3.MapData.Tiles);
   }
   function dropRoom(id) {
     if (!rooms()[id]) return false;
@@ -14947,6 +15141,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function safeword(from) {
     const deals = hardOn() ? [] : dealsSafeword();
     if (deals.length) note("\u{1F54A}\uFE0F Safeword: " + (deals.length === 1 ? "your Deed " + deals[0] + " is" : "your Deeds " + deals.join(", ") + " are") + " over. The writer's told.");
+    if (denySafeword()) note("\u{1F54A}\uFE0F Safeword: your denial's switched off. You may come.");
     if (ordersSafeword()) note("\u{1F54A}\uFE0F Safeword: the order you'd been given is dropped.");
     if (notesSafeword()) note("\u{1F54A}\uFE0F Safeword: you stop readin' that note out.");
     if (diceSafeword()) note("\u{1F54A}\uFE0F Safeword: the dice stop.");
@@ -15336,8 +15531,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var hearing = 0;
   var clearDeaf = false;
   var clearBlind = false;
-  function keepWords(text, keep4, chance, garble) {
-    return text.split(/(\([^)]*\)?|\s+)/).map((t3) => !t3 || /^\s+$/.test(t3) || t3.startsWith("(") ? t3 : keep4.includes(plain3(t3)) || chance && Math.random() < chance ? t3 : garble(t3)).join("");
+  function keepWords(text, keep5, chance, garble) {
+    return text.split(/(\([^)]*\)?|\s+)/).map((t3) => !t3 || /^\s+$/.test(t3) || t3.startsWith("(") ? t3 : keep5.includes(plain3(t3)) || chance && Math.random() < chance ? t3 : garble(t3)).join("");
   }
   function initSenses(mod2) {
     const p3 = (name, prio, f4) => {
@@ -15392,15 +15587,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("SpeechTransformGagGarble", 3, (args, next2) => {
       const [text, n3, ooc] = args;
       if (!hearing || typeof text !== "string" || !text || !(n3 > 0)) return next2(args);
-      const keep4 = [], animal = holds("senses.animal"), some = holds("senses.some");
+      const keep5 = [], animal = holds("senses.animal"), some = holds("senses.some");
       if (!animal && !some) return next2(args);
       if (animal) {
-        keep4.push(...FARM_WORDS, ...(setting("senses.animal", "words") || []).map(plain3));
+        keep5.push(...FARM_WORDS, ...(setting("senses.animal", "words") || []).map(plain3));
         const P4 = W.Player || {};
-        keep4.push(plain3(String(P4.Nickname || P4.Name || "")));
+        keep5.push(plain3(String(P4.Nickname || P4.Name || "")));
       }
-      if (some) keep4.push(...(setting("senses.some", "words") || []).map(plain3));
-      return keepWords(text, keep4.filter((x2) => x2), some && setting("senses.some", "random") ? 0.25 : 0, (t3) => next2([t3, n3, ooc]));
+      if (some) keep5.push(...(setting("senses.some", "words") || []).map(plain3));
+      return keepWords(text, keep5.filter((x2) => x2), some && setting("senses.some", "random") ? 0.25 : 0, (t3) => next2([t3, n3, ooc]));
     });
     const seenWhile = (mn, args, next2) => {
       const on2 = holds("senses.seen") && through("senses.seen", mn);
@@ -15539,12 +15734,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("DialogInventoryBuild", 1, (args, next2) => {
       const c3 = args[0];
       if (!c3 || isMe(c3) || !holds("items.own")) return next2(args);
-      const keep4 = c3.Inventory;
+      const keep5 = c3.Inventory;
       try {
         c3.Inventory = [];
         return next2(args);
       } finally {
-        c3.Inventory = keep4;
+        c3.Inventory = keep5;
       }
     });
   }
@@ -15998,12 +16193,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       try {
         const pl = P2();
         if (holds("social.unseen") && pl && typeof pl.GetBlindLevel === "function" && pl.GetBlindLevel() >= 3) {
-          const keep4 = setting("social.unseen", "members") || [];
+          const keep5 = setting("social.unseen", "members") || [];
           W.document.querySelectorAll(".friend-list-row").forEach((row) => {
             const num3 = row.querySelector(".MemberNumber"), name = row.querySelector(".MemberName");
             if (!num3) return;
             const mn = Number.parseInt(num3.textContent || "", 10);
-            if (keep4.includes(mn)) return;
+            if (keep5.includes(mn)) return;
             num3.textContent = "######";
             if (name) name.textContent = "Someone";
             row.querySelectorAll("button").forEach((b2) => {
@@ -16119,24 +16314,24 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const LEVEL2 = { icons: 1, arousal: 2, names: 3 };
     p3("ChatRoomCharacterViewDraw", 1, (args, next2) => {
       if (!holds("social.names")) return next2(args);
-      const ww = W, keep4 = ww.ChatRoomHideIconState;
+      const ww = W, keep5 = ww.ChatRoomHideIconState;
       try {
-        ww.ChatRoomHideIconState = Math.max(Number(keep4) || 0, LEVEL2[setting("social.names", "level")] || 1);
+        ww.ChatRoomHideIconState = Math.max(Number(keep5) || 0, LEVEL2[setting("social.names", "level")] || 1);
         return next2(args);
       } finally {
-        ww.ChatRoomHideIconState = keep4;
+        ww.ChatRoomHideIconState = keep5;
       }
     });
     p3("CharacterLoadCanvas", 2, (args, next2) => {
       if (!holds("social.names") || !setting("social.names", "emoticons") || typeof W.InventoryGet !== "function") return next2(args);
       const e3 = W.InventoryGet(args[0], "Emoticon");
       if (!e3 || !e3.Property || e3.Property.Expression === void 0) return next2(args);
-      const keep4 = e3.Property.Expression;
+      const keep5 = e3.Property.Expression;
       try {
         e3.Property.Expression = null;
         return next2(args);
       } finally {
-        e3.Property.Expression = keep4;
+        e3.Property.Expression = keep5;
       }
     });
     setInterval(socialTick, 3e3);
@@ -16348,7 +16543,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return C3;
   }
-  var keep3 = (soon) => remember("qCount", JSON.stringify({ d: cDay, c: counts() }), soon);
+  var keep4 = (soon) => remember("qCount", JSON.stringify({ d: cDay, c: counts() }), soon);
   function loadsNow() {
     try {
       const d3 = disp();
@@ -16510,7 +16705,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function bump2(k3) {
     const c3 = counts();
     c3[k3]++;
-    keep3(true);
+    keep4(true);
     if (k3 === "orgasm" && holds("quota.orgasm") && setting("quota.orgasm", "how") === "most" && c3.orgasm > (Number(setting("quota.orgasm", "n")) || 0)) {
       note("\u{1F4CA} That's " + c3.orgasm + " today: over your quota of " + setting("quota.orgasm", "n") + ". That's a break.");
       breach("quota.orgasm", "", false);
@@ -16537,7 +16732,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       C3 = fresh3();
       cDay = day;
-      keep3();
+      keep4();
     }
     const dt = lastTick2 ? Math.min(60, Math.max(0, (Date.now() - lastTick2) / 1e3)) / 60 : 0;
     lastTick2 = Date.now();
@@ -16546,11 +16741,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (is("IsKneeling")) c3.kneel += dt;
       for (const g2 of GEAR_OPTS) if (geared(g2.id)) c3.gear[g2.id] = (c3.gear[g2.id] || 0) + dt;
       if (here(BOT)) c3.farm += dt;
-      keep3();
+      keep4();
     }
     if (c3.l0 < 0) {
       c3.l0 = loadsNow();
-      if (c3.l0 >= 0) keep3();
+      if (c3.l0 >= 0) keep4();
     }
     sendFarm();
   }
@@ -16677,7 +16872,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     cleanPunish();
     cleanCurses();
     initDeeds();
-    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onOrderMsg(m3) || onNoteMsg(m3) || onNameMsg(m3) || onCodeMsg(m3) || onDiceMsg(m3) || onSetsMsg(m3) || onBrandMsg(m3) || onShiftMsg(m3) || onFarmMsg(m3));
+    initRing(mod, (m3) => onPeerMsg(m3) || onLedgerMsg(m3) || onPermMsg(m3) || onRuleMsg(m3) || onPunMsg(m3) || onCurseMsg(m3) || onQuotaMsg(m3) || onDealMsg(m3) || onOrderMsg(m3) || onDenyMsg(m3, () => mayOrder(BOT, "deny")) || onNoteMsg(m3) || onNameMsg(m3) || onCodeMsg(m3) || onDiceMsg(m3) || onSetsMsg(m3) || onBrandMsg(m3) || onShiftMsg(m3) || onFarmMsg(m3));
     initSpeech(mod);
     initBeeps(mod);
     initSenses(mod);
@@ -16691,6 +16886,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initCurses();
     initQuotas(mod);
     initOrders(mod);
+    initDenial(mod);
     initStats();
     initNames(mod);
     setInterval(() => {
@@ -16947,6 +17143,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     askBrand,
     theirBrand,
     mayBrand,
+    denial,
+    denied,
+    denyOn,
+    denyOff,
+    farmMay,
+    setFarmMay,
+    cleanDeeds,
     giveOrder: give,
     setOrder,
     orderList,

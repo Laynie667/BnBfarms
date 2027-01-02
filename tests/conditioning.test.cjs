@@ -42,7 +42,11 @@ const beepsTo=(k,mn)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberN
   k=sent.length; handlers.AccountBeep({MemberNumber:500,Message:'hypnolevel deep'}); await drain(1500);
   ok(d().people['500'].max==='deep', '?hypnolevel deep');
   global.setTimeout=(f,ms,...a)=>realTimeout(f, ms>=5000?15:ms, ...a);
+  // (Jan 2, 2027) Moo runs the Deed: a Deep session leaves the denial switch on in it for an hour
+  handlers.ChatRoomMessage({Sender:500,Type:'Hidden',Content:'FarmhandMsg',Dictionary:{v:2,type:'deedHello',ver:'0.34.0',hard:false}}); await wait(100);
   k=sent.length; handlers.AccountBeep({MemberNumber:221397,Message:'condition Moo deep'}); await drain(5500);
+  const dn=sent.slice(k).filter(([e,x])=>x&&x.Content==='FarmhandMsg'&&x.Target===500&&x.Dictionary&&x.Dictionary.type==='deedDeny').map(([,x])=>x.Dictionary);
+  ok(dn.length===1 && dn[0].on===true && dn[0].mins===60 && /Deep session/.test(dn[0].why), "after the deep session, Moo's Deed is told to switch denial on for an hour");
   const lines=toWhom(k,500).filter(c=>/\[Voice\]/.test(c));
   ok(lines.length>=12, 'a whole deep session reached Moo as voice lines ('+lines.length+')');
   ok(lines.some(c=>/cow|moo/i.test(c)), 'cow words fill the script');
@@ -64,6 +68,7 @@ const beepsTo=(k,mn)=>sent.slice(k).filter(([e,d])=>e==='AccountBeep'&&d.MemberN
   global.setTimeout=(f,ms,...a)=>realTimeout(f, ms>=5000?15:ms, ...a);
   k=sent.length; handlers.AccountBeep({MemberNumber:221397,Message:'condition Moo fun'}); await drain(5500);
   ok(d().people['500'].tier===1, 'three sessions: tier 1');
+  ok(!sent.slice(k).some(([e,x])=>x&&x.Dictionary&&x.Dictionary.type==='deedDeny'), 'a Fun session leaves the switch alone');
   const st=W.__stateFor(500); ok(st.mods && st.mods.conditioning, 'the Companion gets a conditioning card');
   const errs=warns.filter(w=>/add-on/.test(w)); ok(!errs.length, 'no add-on errors logged '+errs.join(' | '));
   out(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0);

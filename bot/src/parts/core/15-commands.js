@@ -306,7 +306,7 @@
             const who = plain[2] ? resolveTarget(plain[2]) : sender;
             const c = buildContract(tpl, who || sender, "1w", when);
             const problems = BCPLUS.checkContract(c);
-            R(describeContract(c)+"\n\n"+(problems.length ? "⚠️ BC+ wouldn't take it yet:\n• "+problems.join("\n• ") : "✅ BC+ "+BCPLUS.BCPLUS_VERSION+" will take this one as it is."));
+            R(describeContract(c)+"\n\n"+(problems.length ? "⚠️ It won't go yet:\n• "+problems.join("\n• ") : "✅ Ready to offer: it goes to their Deed."));
             break;
           }
           case "offer": {
@@ -348,17 +348,17 @@
           }
           case "check": {
             const t = resolveTarget(args[1]);
-            if (!t || !charFor(t)){ R("They need to be here in the room for me to ask their BC+, hon."); break; }
+            if (!t || !charFor(t)){ R("They need to be here in the room for me to look, hon."); break; }
             if (privateHolder(t) && sender !== t && !L.contracts.some(x => x.mn === t && x.by === sender)){ R("📜 "+plainName(t)+"'s contracts are private, sugar: only they and whoever made one can read it."); break; }
             enqueue(BCPLUS.queryMsg(t));
-            R("📜 Askin' "+plainName(t)+"'s BC+ what farm contracts they hold…");
+            R("📜 Lookin' up the farm contracts "+plainName(t)+" holds…");
             later(() => { const mine = L.contracts.filter(x => x.mn === t && x.status !== "declined" && contractSeen(x, sender)); reply(sender, mine.length ? "📜 "+mine.map(contractLine).join("\n") : plainName(t)+" holds no farm contracts.", replyCh); }, 4000);
             break;
           }
           case "rules": case "rule": {
             if (sub === "rule" || BCPLUS.RULES.has(name)){
               const def = BCPLUS.RULES.get(name);
-              if (!def){ R("BC+ has no rule called '"+name+"', sugar. ?contract rules lists them."); break; }
+              if (!def){ R("There's no contract rule called '"+name+"', sugar. ?contract rules lists them."); break; }
               R("📘 "+def.name+" ("+def.id+") · "+def.category+"\n"+def.description+
                 (def.settings.length ? "\n\nSETTINGS\n"+def.settings.map(s => "  "+s.name+" · "+s.type+(s.options ? ": "+s.options.join(" / ") : "")+" · default "+JSON.stringify(s.default)).join("\n") : "\n\nNo settings.")+
                 (BCPLUS.NEVER[def.id] ? "\n\n🚫 The farm never uses this one: it "+BCPLUS.NEVER[def.id]+"." : ""));
@@ -366,7 +366,7 @@
             }
             const cats = {};
             for (const d of BCPLUS.RULES.values()) if (!name || d.category.toLowerCase() === name) (cats[d.category] = cats[d.category] || []).push(d.id+(BCPLUS.NEVER[d.id] ? " 🚫" : ""));
-            R("📘 BC+ "+BCPLUS.BCPLUS_VERSION+" RULES"+(name ? " · "+name : "")+"\n"+Object.entries(cats).map(([c, ids]) => c+": "+ids.join(", ")).join("\n")+"\n\n?contract rule <id> shows its settings.");
+            R("📘 RULES A FARM CONTRACT CAN HOLD"+(name ? " · "+name : "")+"\n"+Object.entries(cats).map(([c, ids]) => c+": "+ids.join(", ")).join("\n")+"\n\n?contract rule <id> shows its settings.");
             break;
           }
           case "new": {
@@ -383,7 +383,7 @@
             const tpl = tplFor(name), id = String(args[2]||"");
             if (!tpl){ R("There's no saved contract called '"+name+"', sugar. ?contract new "+name+" makes one."); break; }
             const def = BCPLUS.RULES.get(id);
-            if (!def){ R("BC+ has no rule called '"+id+"', sugar. ?contract rules lists them all."); break; }
+            if (!def){ R("There's no contract rule called '"+id+"', sugar. ?contract rules lists them all."); break; }
             if (BCPLUS.NEVER[id]){ R("🚫 The farm never puts "+def.name+" in a contract, hon: it "+BCPLUS.NEVER[id]+"."); break; }
             const pairs = parsePairs(args.slice(3).join(" ")), set = Object.assign({}, tpl.add[id] || {}), bad = [];
             for (const [k, v] of Object.entries(pairs)){
@@ -410,8 +410,8 @@
             if (!owner){ needOwner(); break; }
             const tpl = tplFor(name), text = args.slice(2).join(" ");
             if (!tpl || !text){ R("Here's how: ?contract "+sub+" <name> <text>. %name% becomes their name in the terms."); break; }
-            if (sub === "title" && text.length > BCPLUS.LIMITS.TITLE){ R("Titles can be "+BCPLUS.LIMITS.TITLE+" characters at most in BC+, sugar."); break; }
-            if (sub === "terms" && text.length > BCPLUS.LIMITS.TERMS){ R("Terms can be "+BCPLUS.LIMITS.TERMS+" characters at most in BC+, sugar."); break; }
+            if (sub === "title" && text.length > BCPLUS.LIMITS.TITLE){ R("Titles can be "+BCPLUS.LIMITS.TITLE+" characters at most, sugar."); break; }
+            if (sub === "terms" && text.length > BCPLUS.LIMITS.TERMS){ R("Terms can be "+BCPLUS.LIMITS.TERMS+" characters at most, sugar."); break; }
             tpl[sub] = text; saveLedger(); R("📜 Saved the "+sub+" for '"+name+"'.");
             break;
           }

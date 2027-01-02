@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.34", what: [
+    "The denial switch. Whoever may give \u201cDenial on\u201d and \u201cDenial off\u201d (your keyholders, to start with) flips it from their Deed's page for you (Orders, Arousal): for so long or till they switch it off, held on the edge or every one ruined. Whispered too: !deny, !deny 2h, !deny ruin 30m, !undeny. Their \u201cMake them come\u201d still works, one at a time.",
+    "The farm's conditioning can switch it on for a while: an hour after a Deep session, three after No human left, a little while when a trigger with deny in it lands. Only for farm stock, four hours at most, and it never cuts a longer one short. Untick it on your Orders page if you'd rather it didn't.",
+    "The farm's contracts don't hold your orgasms any more. One you've signed already lets that clause go by itself, and your orgasm rule goes back how it was before.",
+    "Your safeword switches denial off (in hardcore, only the farm's).",
+  ] },
   { v: "0.32", what: [
     "Challenge somebody to super dice from the Dice screen: a drop-down of everybody in your room (those whose Deed has answered marked \u2705), and their challenge card opens right there.",
     "The Companion's \u{1FAA4} Play tab has a \u{1F3B2} Super dice row: pick who, and the challenge opens in the Deed with them picked.",

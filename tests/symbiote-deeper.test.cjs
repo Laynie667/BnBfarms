@@ -40,7 +40,9 @@ const beep=async(mn,msg,ms)=>{ handlers.AccountBeep({MemberNumber:mn,Message:msg
   const g=R(501).symbiote;
   ok(!/corset/.test(gear()), 'stage one: no corset ('+gear()+')');
   ok(W.__symDose(501)===false, 'stage one: no doses yet');
-  g.stage=4; g.stageAt=Date.now()-cfg.SYM.STAGE_MIN*60000-1000; let k=sent.length; W.__symTick(); await wait(300);
+  g.stage=4; g.stageAt=Date.now()-cfg.SYM.STAGE_MIN*60000-1000; let k=sent.length; W.__symTick();
+  // (Jan 2, 2027) the day's weather and rut-day whispers can be queued ahead of it: wait for the line, up to 8 s
+  for(let i=0;i<80&&!/corset/i.test(said(k));i++) await wait(100);
   ok(g.stage===5 && /corset/i.test(said(k)), 'livin\' latex grows a fifth stage, a corset ('+g.stage+')');
   const cs=W.__farmGear(501).find(x=>x.slot==='corset');
   ok(cs && cs.items[0]==='HeavyLatexCorset' && !/B&B Livestock/.test(cs.desc), '...a latex corset for the Companion to put on, no maker\'s mark (it\'s alive)');

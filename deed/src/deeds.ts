@@ -100,6 +100,13 @@ function cleanSp(v: unknown): PlanSet {
 }
 const isEnd = (v: unknown): v is EndBy => v === "either" || v === "writer" || v === "keys" || v === "farm";
 const isSt = (v: unknown): v is DealSt => v === "draft" || v === "offered" || v === "signed" || v === "ended" || v === "declined";
+// (Jan 2, 2027, Laynie: "On the contracts, where it controls their orgasms, id like that part removed, and maybe add denial
+// switches keyholders can turn on and off") the farm's Deeds don't hold your orgasms any more: a farm Deed's orgasm clause
+// becomes a line sayin' so, with nothin' to break, and the rule goes back how it was (cleanDeeds). The denial switch
+// (denial.ts) is there instead.
+export const FARM_LETS_GO = ["body.orgasm"];
+const LET_GO = "Your orgasms: the farm let this clause go. Denial is a switch now, in your keyholders' hands (and the farm's conditioning, if you let it).";
+const letGo = (c: Clause): Clause => ({ k: "text", rule: "", set: {}, text: LET_GO, pi: [], n: c.n, win: c.win, again: c.again });
 export function cleanDeal(id: string, raw: unknown): Deal | null {
   const x = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
   if (!x || !DEAL_ID.test(id)) return null;
@@ -107,7 +114,8 @@ export function cleanDeal(id: string, raw: unknown): Deal | null {
   let codes = 0;
   const puns = (Array.isArray(x.puns) ? x.puns : []).slice(0, MAX_PUNS).map(cleanMake).filter((p): p is PunMake => !!p)
     .filter((p) => { const n = typeof p.code === "string" ? p.code.length : 0; codes += n; return codes <= 48000; });
-  const clauses = (Array.isArray(x.clauses) ? x.clauses : []).slice(0, MAX_CLAUSES).map((c) => cleanClause(c, puns.length)).filter((c): c is Clause => !!c);
+  const clauses = (Array.isArray(x.clauses) ? x.clauses : []).slice(0, MAX_CLAUSES).map((c) => cleanClause(c, puns.length)).filter((c): c is Clause => !!c)
+    .map((c) => (x.writer === BOT && c.k === "rule" && FARM_LETS_GO.includes(c.rule) ? letGo(c) : c));
   const rules = clauses.filter((c) => c.k === "rule").map((c) => c.rule);
   if (new Set(rules).size !== rules.length) return null;   // (one clause a rule)
   const T = 4e12;
@@ -131,6 +139,16 @@ export const dealOf = (id: string): Deal | undefined => mine()[id] || wrote()[id
 export const live = (c: Deal | undefined): boolean => !!c && c.st === "signed" && (!c.until || now() < c.until);
 export function cleanDeeds(): void {
   for (const side of [mine(), wrote()]) for (const k of Object.keys(side)) { const c = cleanDeal(k, side[k]); if (c) side[k] = c; else delete side[k]; }
+  // a farm Deed that held your orgasm rule lets it go (above): back how it was, or the next Deed waitin' for it takes its turn
+  for (const id of FARM_LETS_GO) {
+    const s = st().rules[id], c = s && s.ct ? mine()[s.ct] : undefined;
+    if (!c || c.writer !== BOT) continue;
+    const w = c.was[id];
+    if (w && typeof w === "object") { const r = JSON.parse(JSON.stringify(w)) as RuleState; delete r.ct; st().rules[id] = r; } else delete st().rules[id];
+    delete c.was[id];
+    add(BOT, "deed", "the farm let go of the orgasm clause in \u201c" + c.title + "\u201d");
+    try { takeOver(id, c.id); } catch (e) { /* fine */ }
+  }
   // a rule that thinks a Deed holds it, with no such Deed live: it's let go
   for (const s of Object.values(st().rules) as RuleState[]) if (s.ct && !live(mine()[s.ct])) delete s.ct;
   trim();

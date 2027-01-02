@@ -41,10 +41,11 @@ import { poseBlocked, put } from "./rules/body";
 import { sayAsDeed, addCheck, spoken } from "./rules/speech";
 import { reachable } from "./rules/engine";
 import type { RuleDef } from "./rules/types";
+import { denyOn, denyOff, denied, denial, allowOne, MAX_MINS as DENY_MAX } from "./denial";
 
 export type OrderId = "kneel" | "stand" | "spread" | "fours" | "back" | "up" | "come" | "say" | "beg" | "thank"
   | "armsdown" | "yoked" | "elbows" | "wrists" | "legsclosed" | "eyes" | "mouth" | "emoticon" | "saynow" | "lines"
-  | "edge" | "climax" | "ruin" | "calm" | "arousal" | "goto" | "cell" | "asylum" | "keys" | "timeleft" | "drinks";
+  | "edge" | "climax" | "ruin" | "calm" | "arousal" | "deny" | "undeny" | "goto" | "cell" | "asylum" | "keys" | "timeleft" | "drinks";
 export type OrderGroup = "body" | "face" | "speech" | "arousal" | "rooms" | "timeout";
 export interface OrderDef { id: OrderId; label: string; words: string[]; pose?: string; def: Rank | "off"; about: string; group?: OrderGroup; }
 // what eyes, mouth and emoticon may be set to (the game's own expressions; BCX's names for them)
@@ -82,6 +83,9 @@ export const ORDERS: OrderDef[] = [
   { id: "ruin", label: "Ruin it", words: ["ruin", "orgasm ruined", "ruined"], def: "key", group: "arousal", about: "Right to the edge, and ruined." },
   { id: "calm", label: "Calm down", words: ["calm", "calm down", "orgasm stop"], def: "key", group: "arousal", about: "Your arousal back to nothin'." },
   { id: "arousal", label: "Set arousal", words: ["arousal"], def: "key", group: "arousal", about: "Your meter set where they say (100 is an orgasm)." },
+  // (Jan 2, 2027) the denial switch (denial.ts): the farm's conditioning may switch it on too, if the farm may give it
+  { id: "deny", label: "Denial on", words: ["deny", "denial on", "deny on"], def: "key", group: "arousal", about: "No comin': held on the edge (or ruined) till it's switched off, or for so long." },
+  { id: "undeny", label: "Denial off", words: ["undeny", "denial off", "deny off"], def: "key", group: "arousal", about: "Your denial switched off: you may come again." },
   { id: "goto", label: "Go to a room", words: ["goto", "go to", "goandwait"], def: "owner", group: "rooms", about: "Off to the room they name, and wait there. If it isn't there, it's made: private, with you and them as its admins." },
   { id: "cell", label: "The cell", words: ["cell"], def: "off", group: "timeout", about: "The club's isolation cell, up to an hour. Nothin' gets you out before the time's up, not even your safeword: it's the game's own." },
   { id: "asylum", label: "The asylum", words: ["asylum"], def: "off", group: "timeout", about: "Locked in the asylum, up to a week (its chat rooms still work, and so does your safeword there)." },
@@ -247,8 +251,20 @@ function doNow(d: OrderDef, from: number, text: string, n?: number): Now | null 
     if (!W.ChatRoomData || typeof W.ServerSend !== "function") return no("cant", " isn't in a room to say it.");
     return { ok: true, said: "has you say \u201c" + arg + "\u201d, out loud.", log: "say it now \u201c" + arg + "\u201d", then: () => { sayAsDeed(() => W.ServerSend!("ChatRoomChat", { Content: arg, Type: "Chat" })); } };
   }
+  // the denial switch: on or off, whether the meter's on or not (denial.ts)
+  if (id === "undeny") return denyOff(from, "", true) ? { ok: true, said: "switches your denial off. You may come again.", log: "denial off" } : no("none", "'s denial isn't on.");
+  if (id === "deny") {
+    const ruin = /\bruin(ed|s)?\b/i.test(arg), mins = minutesIn(arg.replace(/\b(ruin(ed|s)?|edge|on)\b/gi, "").trim(), n);
+    if (mins > DENY_MAX) return no("noarg", "'s Deed: denial's a week at most with a time on it (no time: till it's switched off).");
+    return { ok: true, said: denyOn(from, mins, ruin ? "ruin" : "edge", "", true), log: "denial on" + (ruin ? ", ruined" : "") + (mins ? " for " + span(mins) : " till switched off") };
+  }
   if (d.group === "arousal") {
     if (!meterOn()) return no("nometer", "'s arousal meter isn't on.");
+    // denied: only somebody who may switch it off may make them come (one at a time)
+    if ((id === "climax" || id === "ruin" || (id === "arousal" && Number(n) >= 100)) && denied()) {
+      if (!mayOrder(from, "undeny")) return no("denied", "'s denial is on, and liftin' it isn't yours.");
+      allowOne();
+    }
     if ((id === "climax" || id === "ruin" || (id === "arousal" && Number(n) >= 100)) && holds("body.orgasm") && setting<string>("body.orgasm", "mode") === "edge") return no("rule", "'s Rule book keeps her on the edge.");
     if (id !== "calm" && ar().OrgasmTimer) return no("busy", " is already comin'.");
     if (id === "edge") { setMeter(95); return { ok: true, said: "takes you right to the edge.", log: "edge" }; }
@@ -419,12 +435,19 @@ export function setOrder(by: number, o: string, min: string): string {
   save(); changed();
   return "";
 }
+// what somebody sees of your orders (and of the denial switch, if they may flip it)
+function ordersFor(mn: number): Record<string, unknown> {
+  const out: Record<string, unknown> = { list: orderList(mn).filter((x) => x.may || may(mn, "orders")), set: may(mn, "orders") };
+  if (mayOrder(mn, "deny") || mayOrder(mn, "undeny")) { const d = denial(); out.deny = { on: denied(), until: d.on ? d.until : 0, how: d.how, by: d.on ? d.by : 0 }; }
+  return out;
+}
 export function orderList(mn: number): { id: OrderId; label: string; min: Rank | "off"; may: boolean }[] {
   return ORDERS.map((d) => ({ id: d.id, label: d.label, min: minOf(d.id), may: mayOrder(mn, d.id) }));
 }
 
 // somebody else's: what they've said you may order (their Deed decides)
-const theirs: Record<number, { at: number; list: { id: string; label: string; may: boolean; min: string }[]; set: boolean }> = {};
+export interface TheirDeny { on: boolean; until: number; how: string; by: number; }
+const theirs: Record<number, { at: number; list: { id: string; label: string; may: boolean; min: string }[]; set: boolean; deny?: TheirDeny }> = {};
 const asked: Record<number, number> = {};
 export const theirOrders = (mn: number) => theirs[mn] || null;
 export function askOrders(mn: number): boolean { asked[mn] = Date.now(); return sendTo(mn, "deedOrdersAsk", {}); }
@@ -437,13 +460,13 @@ export function onOrderMsg(m: Msg): boolean {
   if (m.type === "deedOrder") { give(m.from, String(m.o || ""), String(m.text || ""), true, typeof m.n === "number" && isFinite(m.n) ? m.n : undefined); return true; }
   if (m.type === "deedOrdersAsk") {
     if (rankOf(m.from) === "blocked") return true;
-    sendTo(m.from, "deedOrders", { list: orderList(m.from).filter((x) => x.may || may(m.from, "orders")), set: may(m.from, "orders") });
+    sendTo(m.from, "deedOrders", ordersFor(m.from));
     return true;
   }
   if (m.type === "deedOrderSet") {
     const w = setOrder(m.from, String(m.o || ""), String(m.min || ""));
     sendTo(m.from, "deedOrderSaid", { o: String(m.o || ""), ok: !w, why: w });
-    if (!w) sendTo(m.from, "deedOrders", { list: orderList(m.from).filter((x) => x.may || may(m.from, "orders")), set: may(m.from, "orders") });
+    if (!w) sendTo(m.from, "deedOrders", ordersFor(m.from));
     return true;
   }
   if (m.type === "deedOrders") {
@@ -452,7 +475,8 @@ export function onOrderMsg(m: Msg): boolean {
       const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
       return { id: oneLine(o.id, 10), label: oneLine(o.label, 40), may: o.may === true, min: oneLine(o.min, 10) };
     }).filter((x) => byId(x.id));
-    theirs[m.from] = { at: Date.now(), list, set: m.set === true };
+    const dn = m.deny && typeof m.deny === "object" ? (m.deny as Record<string, unknown>) : null;
+    theirs[m.from] = { at: Date.now(), list, set: m.set === true, ...(dn ? { deny: { on: dn.on === true, until: Number(dn.until) || 0, how: dn.how === "ruin" ? "ruin" : "edge", by: Number(dn.by) || 0 } } : {}) };
     changed();
     return true;
   }
@@ -485,6 +509,7 @@ export function readWhisper(text: string): { o: OrderId; text: string; n?: numbe
     if (restLow === "stop") return { o: "calm", text: "" };
     if (/^\d+$/.test(restLow)) return { o: "arousal", text: "", n: parseInt(restLow, 10) };
   }
+  if (head === "deny" || head === "denial") return /^(off|stop|over|lift(ed)?)$/.test(restLow) ? { o: "undeny", text: "" } : { o: "deny", text: rest };
   if (head === "arousal") return { o: "arousal", text: "", n: /^\d+$/.test(restLow) ? parseInt(restLow, 10) : -1 };
   if (head === "goto" || head === "goandwait") return { o: "goto", text: rest, n: head === "goandwait" ? 1 : 0 };
   if (head === "cell" || head === "asylum" || head === "keys" || head === "keydeposit") return { o: head === "keydeposit" ? "keys" : head, text: rest };

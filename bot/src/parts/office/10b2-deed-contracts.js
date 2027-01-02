@@ -30,6 +30,18 @@
   // their Deed said hello since they came in (the map forgets anybody who leaves: deedContractTick)
   function deedHelloSeen(mn, m){ deedNowMap()[mn] = { ver: String((m && m.ver) || "").slice(0, 12), at: Date.now() }; }
   function deedRunsNow(mn){ const d = deedNowMap()[mn]; return !!(d && charFor(mn) && verAtLeast(d.ver, DEED_MIN_VER)); }
+  // THE DENIAL SWITCH (Jan 2, 2027, Laynie: "denial switches keyholders can turn on and off, or that can be triggered from farm
+  // conditioning"): the farm's conditioning switches it on in their Deed (0.34+) for a while. Their Deed decides whether the
+  // farm may (its Orders page: who may give "Denial on", and its "the farm's conditioning may" box); four hours at most.
+  const DEED_DENY_VER = "0.34.0";
+  function deedDeny(mn, mins, why, how){
+    const d = deedNowMap()[mn];
+    if (!d || !charFor(mn) || !verAtLeast(d.ver, DEED_DENY_VER)) return false;
+    const m = Math.max(5, Math.min(240, Math.round(Number(mins) || 30)));
+    enqueue(makeMsg("deedDeny", { on: true, mins: m, how: how === "ruin" ? "ruin" : "edge", why: String(why || "the farm's conditioning").slice(0, 60) }, mn));
+    audit(CFG.BOT_MEMBER, "DEED_DENY", mn+" "+m+"m "+String(why || "").slice(0, 40));
+    return true;
+  }
   // on unless a proprietor's switched it off (Laynie, Dec 25: "yes, turn it [on]", once the Companion installed the Deed in BC+'s place)
   const deedContractsOn = () => (L.deedContracts && typeof L.deedContracts.on === "boolean" ? L.deedContracts.on : CFG.DEED_CONTRACTS !== false);
   const newDealId = () => { let s = ""; while (s.length < 8) s += Math.random().toString(36).slice(2); return "d" + s.slice(0, 8); };
@@ -48,7 +60,7 @@
       switch (id){
         case "pet.speech": add("speech.animal", { animal: deedAnimal(mn), share: (DEED_SHARE[s.mode] || DEED_SHARE.Sprinkle)[s.intensity] || 35 }); break;
         case "pet.hearing": add("senses.animal", { how: s.strength === "Heavy" ? "4" : "2", words: Array.isArray(s.words) ? s.words.slice(0, 40) : [] }); break;
-        case "body.controlOrgasms": add("body.orgasm", { mode: s.mode === "Ruined" ? "ruin" : s.mode === "Unresistable" ? "noresist" : "edge" }); break;
+        case "body.controlOrgasms": break;   // (Jan 2, 2027: no orgasm clause in a farm contract; the Deed's denial switch instead)
         case "body.secretOrgasms": add("body.secret", {}); break;
         case "control.leash": add("social.leash", { rank: DEED_LEASH[s.minimumRole] || "white", members: [] }); break;
         case "other.summon": {

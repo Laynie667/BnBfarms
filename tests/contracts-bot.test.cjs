@@ -91,8 +91,10 @@ const bcpTo=(mn,n)=>sent.slice(n).filter(s=>s[0]==='ChatRoomChat'&&s[1].Content=
   await B(221397,'contract new prizecow from fun');
   await B(221397,'contract add prizecow other.listenToMyVoice sentences="Good cows stand still.|Moo for me." frequency=15');
   out('5 rule added ->', !!(L().contractTemplates.prizecow.add['other.listenToMyVoice']));
-  await B(221397,'contract add prizecow body.controlOrgasms mode=please');
-  out('5 bad choice refused ->', /Edged, Ruined, Unresistable/.test(lastTo(221397)));
+  await B(221397,'contract add prizecow pet.hearing strength=please');
+  out('5 bad choice refused ->', /Only when deafened, Light, Heavy/.test(lastTo(221397)));
+  await B(221397,'contract add prizecow body.controlOrgasms mode=Edged');
+  out('5 orgasm control refused (Jan 2, 2027: the Deed\'s denial switch instead) ->', /never/.test(lastTo(221397)) && /denial switch/.test(lastTo(221397)), !L().contractTemplates.prizecow.add['body.controlOrgasms']);
   await B(221397,'contract add prizecow settings.safeword value="Safeword disabled"');
   out('5 safeword rule refused ->', /never/.test(lastTo(221397)));
   // a saved contract with placeholders fills them in per person
@@ -133,6 +135,8 @@ const bcpTo=(mn,n)=>sent.slice(n).filter(s=>s[0]==='ChatRoomChat'&&s[1].Content=
   const R7=(g,futa)=>{ const r=L().people[500]; r.gender=g; r.futa=!!futa; return (W.__buildContract('deep',500,'1w')||{}).rules||{}; };
   const fem=R7('female'), fut=R7('futa',true), mal=R7('male'), nb=R7('nonbinary'), fun=(L().people[500].gender='female', (W.__buildContract('fun',500,'1w')||{}).rules||{});
   out('7 every contract: ready to be summoned (Oct 24: the farm girl is the fence, not Forbid leaving), keep restraints on relog, back to the room ->', !!fun['other.summon'] && !fun['chat.forbidLeaving'], fun['settings.relogKeepsRestraints']&&fun['settings.relogKeepsRestraints'].settings.value==='Restraints kept', fun['settings.roomRejoin']&&fun['settings.roomRejoin'].settings.value==='Returns to the room');
-  out('7 orgasm control: women yes, futas no, registered male and nonbinary yes ->', !!fem['body.controlOrgasms'], !fut['body.controlOrgasms'], !!mal['body.controlOrgasms'], !!nb['body.controlOrgasms']);
+  out('7 no orgasm control in any farm contract (Jan 2, 2027), whoever they are ->', !fem['body.controlOrgasms'], !fut['body.controlOrgasms'], !mal['body.controlOrgasms'], !nb['body.controlOrgasms']);
+  L().contractTemplates.oldcow = { title: "Old cow", terms: "", base: "deep", add: { "body.controlOrgasms": { mode: "Edged" } }, remove: [] };
+  out('7 ...not even one an older saved contract adds ->', !((W.__buildContract('oldcow',500,'1w')||{}).rules||{})['body.controlOrgasms']);
   process.exit(0);
 })();

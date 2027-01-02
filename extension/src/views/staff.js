@@ -127,11 +127,67 @@ function office(ctx) {
   ];
 }
 
+// the Deed's "when" pieces, as the farm types them
+const WHEN_DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const WHEN_STATES = [["bound", "arms bound"], ["legs", "legs bound"], ["gagged", "gagged"], ["blind", "blindfolded"], ["deaf", "hearin' muffled"], ["kneeling", "kneelin'"],
+  ["collared", "collared"], ["leashed", "leashed"], ["naked", "naked"], ["chaste", "in chastity"], ["tranced", "in a trance"], ["denied", "denied"], ["shift", "on a shift"]];
+const WHEN_KEYS = () => ["ctAny", "ctRoom", "ctNames", "ctNamesMode", "ctFarm", "ctMap", "ctMembers", "ctMembersMode", "ctRole", "ctRoleMode", "ctPeople", "ctPMin", "ctPMax",
+  "ctFrom", "ctTo", "ctArMin", "ctArMax", "ctOnly"].concat(WHEN_DAYS.map((d) => "ctDay" + d), WHEN_STATES.map(([k]) => "ctS" + k));
 function contracts(ctx) {
   // read the boxes when the button's pressed, not when the tab was drawn
   const tpl = () => (ctx.ui.ctTpl || "deep").trim(), who = () => (ctx.ui.ctWho || "").trim(), dur = () => ctx.ui.ctDur || "1w";
-  // (Jan 2, 2027, Laynie: "the staffs contracts page also still says BC+") the "when the rules apply" boxes are gone: they were
-  // BC+'s conditions, and a contract with them went to BC+, which the farm doesn't use any more. A Deed holds all the time.
+  // WHEN THE RULES APPLY (Jan 2, 2027, Laynie: "i love the idea of being able to set variables of when rules apply or dont, when
+  // certain conditions are met, certain people are there, for certain rooms, etc."): the Deed's own conditions, from the
+  // boxes (nothing filled in: always). They're typed for the farm as "when room=private time=20:00-06:00 …" (10b2-deed-contracts.js).
+  const q = (v) => /\s/.test(v) ? "\"" + v.replace(/"/g, "") + "\"" : v;
+  const when = () => {
+    const u = ctx.ui, p = [];
+    if (u.ctRoom) p.push("room=" + u.ctRoom);
+    if ((u.ctNames || "").trim()) p.push((u.ctNamesMode === "notin" ? "notnames=" : "names=") + q(u.ctNames.trim()));
+    if (u.ctFarm) p.push("farm=" + u.ctFarm);
+    if (u.ctMap) p.push("map=" + u.ctMap);
+    if ((u.ctMembers || "").trim()) p.push((u.ctMembersMode === "absent" ? "without=" : "with=") + u.ctMembers.trim().replace(/[\s,]+/g, ","));
+    if (u.ctRole) p.push((u.ctRoleMode === "absent" ? "norole=" : "role=") + u.ctRole);
+    if (u.ctPeople === "alone") p.push("alone=yes");
+    else if (u.ctPeople === "others") p.push("alone=no");
+    else if (u.ctPeople === "count" && (u.ctPMin || u.ctPMax)) p.push("people=" + (u.ctPMin || "0") + (u.ctPMax ? "-" + u.ctPMax : "+"));
+    if (u.ctFrom && u.ctTo) p.push("time=" + u.ctFrom + "-" + u.ctTo);
+    const days = WHEN_DAYS.filter((d) => u["ctDay" + d]);
+    if (days.length && days.length < 7) p.push("days=" + days.join(","));
+    for (const [k] of WHEN_STATES) if (u["ctS" + k] === "yes" || u["ctS" + k] === "no") p.push(k + "=" + u["ctS" + k]);
+    if (u.ctArMin || u.ctArMax) p.push("arousal=" + (u.ctArMin || "0") + (u.ctArMax ? "-" + u.ctArMax : "+"));
+    if (p.length > 1 && u.ctAny === "any") p.push("any=yes");
+    if (p.length && (u.ctOnly || "").trim()) p.push("only=" + u.ctOnly.trim().replace(/[\s,]+/g, ","));
+    return p.length ? " when " + p.join(" ") : "";
+  };
+  const sel = (key, opts, loud) => h("select", { class: "fhc-sel", onchange: (e) => ctx.setUi({ [key]: e.target.value }, !loud) }, opts.map(([v, l]) => h("option", { value: v, selected: (ctx.ui[key] || "") === v ? "selected" : null }, l)));
+  const timeIn = (key) => h("input", { class: "fhc-in", type: "time", value: ctx.ui[key] || "", style: { width: "110px" }, oninput: (e) => ctx.setUi({ [key]: e.target.value }, true) });
+  const numIn = (key, ph, max) => h("input", { class: "fhc-in", type: "number", min: "0", max: String(max), placeholder: ph, value: ctx.ui[key] || "", style: { width: "70px" }, oninput: (e) => ctx.setUi({ [key]: e.target.value }, true) });
+  const row = (...kids) => h("div", { class: "fhc-row", style: { padding: "0", border: "none", flexWrap: "wrap", gap: "4px" } }, ...kids);
+  const tick = (key, label) => h("label", { style: { marginRight: "8px", whiteSpace: "nowrap" } }, h("input", { type: "checkbox", checked: !!ctx.ui[key], onchange: (e) => ctx.setUi({ [key]: e.target.checked }, true) }), " " + label);
+  const whenCard = h("details", { style: { margin: "6px 0" }, open: ctx.ui.ctWhenOpen ? "open" : null, ontoggle: (e) => ctx.setUi({ ctWhenOpen: e.target.open }, true) },
+    h("summary", null, "When the rules apply (leave it all empty for always)"),
+    muted("Their Deed holds the rules only then; the rest of the time they sleep. It needs their Deed at 0.35.0 or newer, and them here in the room."),
+    field("It holds", sel("ctAny", [["all", "when all of these are so"], ["any", "when any one of these is so"]])),
+    field("Rooms", sel("ctRoom", [["", "Any room"], ["public", "Public rooms only"], ["private", "Private rooms only"]])),
+    field("Room names", row(sel("ctNamesMode", [["in", "Only in"], ["notin", "Not in"]]),
+      h("input", { class: "fhc-in", value: ctx.ui.ctNames || "", placeholder: "farm, barn (part of the name)", oninput: (e) => ctx.setUi({ ctNames: e.target.value }, true) }))),
+    field("The farm's room", sel("ctFarm", [["", "No matter"], ["in", "Only in the farm's room (where I am)"], ["out", "Anywhere but the farm's room"]])),
+    field("Map rooms", sel("ctMap", [["", "No matter"], ["yes", "Only in map rooms"], ["no", "Only in rooms without a map"]])),
+    field("Who's there", row(sel("ctMembersMode", [["present", "While one of these is there"], ["absent", "While none of these is there"]]),
+      h("input", { class: "fhc-in", value: ctx.ui.ctMembers || "", placeholder: "member numbers", oninput: (e) => ctx.setUi({ ctMembers: e.target.value }, true) }))),
+    field("Somebody this close to them", row(sel("ctRoleMode", [["present", "While somebody this close is there"], ["absent", "While nobody this close is there"]]),
+      sel("ctRole", [["", "Anybody"], ["owner", "Owner"], ["key", "Keyholder"], ["lover", "Lover"], ["mistress", "Mistress"], ["white", "Whitelist"], ["friend", "Friend"]]))),
+    field("How many others", row(sel("ctPeople", [["", "No matter"], ["alone", "Only while they're alone (I don't count)"], ["others", "Only while somebody else is there"], ["count", "So many others:"]], true),
+      ctx.ui.ctPeople === "count" ? [" at least", numIn("ctPMin", "0", 50), " at most", numIn("ctPMax", "any", 50)] : null)),
+    field("Time of day (their clock)", row("from", timeIn("ctFrom"), "to", timeIn("ctTo"))),
+    field("Days", row(WHEN_DAYS.map((d) => tick("ctDay" + d, d[0].toUpperCase() + d.slice(1))))),
+    field("While they're…", h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(210px,1fr))", gap: "2px 8px" } },
+      WHEN_STATES.map(([k, label]) => h("label", { class: "fhc-label", style: { margin: "0" } }, label,
+        sel("ctS" + k, [["", "no matter"], ["yes", "while they are"], ["no", "while they're not"]]))))),
+    field("Their arousal (0 to 100)", row("from", numIn("ctArMin", "0", 100), "to", numIn("ctArMax", "100", 100))),
+    field("Only these rules (empty: all of them)", h("input", { class: "fhc-in", value: ctx.ui.ctOnly || "", placeholder: "pet.speech, pet.hearing", oninput: (e) => ctx.setUi({ ctOnly: e.target.value }, true) })),
+    h("div", null, btn("Clear the when", () => ctx.setUi(Object.fromEntries(WHEN_KEYS().map((k) => [k, ""]))))));
   // another contract? (the farm's 10y9t-renewals.js): a day before a timed one ends I ask them; a yes lands here
   const rn = ctx.s.renewals || [], hrs = (t) => Math.max(1, Math.round((t - Date.now()) / 3600000)) + " h";
   const renewCard = rn.length ? card(title("📜 Renewals"), muted("A day before a timed contract ends, the farm asks if they'd like another, or one step deeper. Offer it gives them what they said yes to, the same length (they need to be in the room)."),
@@ -147,8 +203,9 @@ function contracts(ctx) {
       field("For (name or member number, here in the room)", input("Bessie", "ctWho", ctx)),
       field("How long", select("ctDur", DURATIONS.map((d) => [d.key, d.label]), ctx)),
       muted("No farm contract touches their orgasms. Denial is a switch in their Deed: their keyholders flip it from their page (Orders, Arousal), and the farm's conditioning can switch it on for a while."),
-      h("div", null, btn("Preview", () => ctx.send("contract show " + tpl() + (who() ? " " + who() : ""))),
-        btn("Offer it", () => who() ? ctx.send("contract offer " + tpl() + " " + who() + " " + dur()) : ctx.hint("Type who it's for first, in the For box."), true))),
+      whenCard,
+      h("div", null, btn("Preview", () => ctx.send("contract show " + tpl() + (who() ? " " + who() : "") + when())),
+        btn("Offer it", () => who() ? ctx.send("contract offer " + tpl() + " " + who() + " " + dur() + when()) : ctx.hint("Type who it's for first, in the For box."), true))),
     card(title("In force"), btn("List farm contracts", () => ctx.send("contract list")),
       field("Somebody's contracts", input("Bessie", "ctLook", ctx)),
       h("div", null, btn("Look up", () => ctx.ui.ctLook ? ctx.send("contract check " + ctx.ui.ctLook) : ctx.hint("Type whose contracts first.")),

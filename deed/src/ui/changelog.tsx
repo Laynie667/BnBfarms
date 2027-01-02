@@ -2,6 +2,12 @@
    What's new in the Deed, newest first.
 */
 const LOG: { v: string; what: string[] }[] = [
+  { v: "0.35", what: [
+    "More ways to say when a rule holds. On top of rooms, people and the time of day: certain days of the week, only while you're alone (or with so many others there), in the farm's room or anywhere but, in map rooms, while your arousal is so high, and while you're bound, gagged, blindfolded, kneelin', collared, leashed, naked, in chastity, in a trance, denied, or on a shift (or while you aren't).",
+    "All of them, or any one of them: the new \u201cIt holds\u201d box picks which.",
+    "A Deed can carry its own \u201cwhen\u201d now, for all its rules, and any rule clause can have one of its own. You read it before you sign. The farm's contracts can have one too, set by staff when they offer it.",
+    "A Deed with a \u201cwhen\u201d only goes to somebody whose Deed is this new, so an older one never holds those rules all the time by mistake.",
+  ] },
   { v: "0.34", what: [
     "The denial switch. Whoever may give \u201cDenial on\u201d and \u201cDenial off\u201d (your keyholders, to start with) flips it from their Deed's page for you (Orders, Arousal): for so long or till they switch it off, held on the edge or every one ruined. Whispered too: !deny, !deny 2h, !deny ruin 30m, !undeny. Their \u201cMake them come\u201d still works, one at a time.",
     "The farm's conditioning can switch it on for a while: an hour after a Deep session, three after No human left, a little while when a trigger with deny in it lands. Only for farm stock, four hours at most, and it never cuts a longer one short. Untick it on your Orders page if you'd rather it didn't.",

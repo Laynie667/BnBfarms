@@ -81,10 +81,9 @@ const done=async(mn,ms)=>{ for(let i=0;i<60;i++){ await wait(250); if(!(W.__st()
   ok(W.__stateFor(221397).logMust===true && W.__stateFor(221397).logReader===true && W.__stateFor(500).logMust===false && !W.__stateFor(500).logReader, 'proprietors are always recorded; only the reader gets the Log tab');
   // ── contracts: when the rules apply ──
   n=sent.length; await say(221397,'?contract offer deep Moo 1w when room=private names=farm with=221397 time=20:00-06:00 only=pet.speech',1200);
-  const off=sent.slice(n).map(([e,d])=>d).find(d=>d&&d.Content==='BCP'&&d.Dictionary&&d.Dictionary.message==='ContractOffer');
-  const pr=off&&off.Dictionary.payload.rules;
-  ok(pr && pr["pet.speech"].conditions && pr["pet.speech"].conditions.roomType==="private" && pr["pet.speech"].conditions.timeStart===1200 && pr["pet.speech"].conditions.members==="221397" && !pr["pet.hearing"].conditions,
-     'a contract offer carries BC+ conditions, on just the rules asked for ('+JSON.stringify(pr&&pr["pet.speech"].conditions)+')');
+  // (Jan 2, 2027) a when is the Deed's own now (0.35+): Moo hasn't the Deed, so it doesn't go out, and the offerer hears why
+  ok(!sent.slice(n).some(([e,d])=>d&&d.Content==='BCP') && /needs The Farmhand's Deed \(0\.35\.0 or newer\) for a contract with a when/.test(all(n)),
+     'a contract offer with a when, to somebody without the Deed: held back, with the reason');
   n=sent.length; await say(221397,'?contract offer deep Moo 1w when time=lunch',900);
   ok(/couldn't read when/.test(all(n)), '...and says so when it can\'t read them');
   // ── nonbinary ──

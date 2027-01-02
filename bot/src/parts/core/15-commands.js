@@ -306,13 +306,13 @@
             const who = plain[2] ? resolveTarget(plain[2]) : sender;
             const c = buildContract(tpl, who || sender, "1w", when);
             const problems = BCPLUS.checkContract(c);
-            R(describeContract(c)+"\n\n"+(problems.length ? "⚠️ It won't go yet:\n• "+problems.join("\n• ") : "✅ Ready to offer: it goes to their Deed."));
+            R(describeContract(c)+(when.cond ? "\n\u23f0 Its rules hold only "+whenSays(when)+" (it needs their Deed at "+DEED_WHEN_VER+" or newer)." : "")+"\n\n"+(problems.length ? "⚠️ It won't go yet:\n• "+problems.join("\n• ") : "✅ Ready to offer: it goes to their Deed."));
             break;
           }
           case "offer": {
             if (!boss){ R("Offerin' contracts is for herdmasters and proprietors, sugar."); break; }
             const t = resolveTarget(args[2]);
-            if (!name || !t || !args[3]){ R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech"); break; }
+            if (!name || !t || !args[3]){ R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private with=221397 time=20:00-06:00 days=weekends gagged=yes only=pet.speech. Also: names= notnames= without= role= norole= alone=yes people=2-6 farm=in|out map=yes|no arousal=60+ any=yes, and bound legs gagged blind deaf kneeling collared leashed naked chaste tranced denied shift =yes|no"); break; }
             const wi = args.findIndex(a => /^when$/i.test(a));   // ?contract offer deep Bessie 1w when room=private time=20:00-06:00
             const err = offerContract(sender, name, t, (wi >= 0 ? args.slice(3, wi) : args.slice(3)).join(" "), wi >= 0 ? args.slice(wi + 1).join(" ") : "");
             const sent = !err && trackedContract(t, null, ["offered"]);

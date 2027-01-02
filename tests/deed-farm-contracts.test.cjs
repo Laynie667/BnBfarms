@@ -233,6 +233,32 @@ const toWho=(n,re)=>sent.slice(n).filter(([e,d])=>d&&((e==='AccountBeep'&&re.tes
   ok(bcpOffer.status==='moved' && moved && moved.title===bcpOffer.title && msgsTo(501,'deedOffer',n).length===1 && /moved it there/.test(all(n)), "her Deed's new enough now: the offer moves into it, and she's told where to sign");
   n=sent.length; W.__deedContractTick(); await wait(300);
   ok(!msgsTo(501,'deedOffer',n).length, "...once");
+  // (Jan 2, 2027, Laynie: "i love the idea of being able to set variables of when rules apply or dont") a farm contract
+  // with a when: the Deed's own conditions, only to a Deed that can hold them (0.35+)
+  await hid(500,'deedHello',{ver:'0.34.0'});
+  n=sent.length; await say(610,'?contract offer deep Moo 1w when gagged=yes days=weekends',1500);
+  ok(!msgsTo(500,'deedOffer',n).length && /too old to hold a when/.test(all(n)), "a when to a 0.34 Deed: refused, and staff told why");
+  await hid(500,'deedHello',{ver:'0.35.0'});
+  n=sent.length; await say(610,'?contract offer deep Moo 1w when gagged=yes days=weekends alone=yes farm=out arousal=60+ any=yes',1500);
+  const wo=msgsTo(500,'deedOffer',n).pop(), wc=wo&&wo.c&&wo.c.cond;
+  ok(wc && wc.state.gagged===true && JSON.stringify(wc.days)==='[0,6]' && wc.pMax===0 && wc.farm==='out' && wc.arMin===60 && wc.any===true, "a 0.35 Deed: the offer carries the when, piece by piece");
+  const we=L().contracts.find(y=>y.mn===500&&y.status==='offered'&&y.deed===wo.c.id);
+  ok(we && /any of: .*while they're gagged/.test(we.when) && /alone=yes/.test(we.whenText), "the books say when, in words, and keep what was typed (for a renewal)");
+  n=sent.length; await say(610,'?contract offer deep Moo 1w when room=private time=20:00-06:00 only=pet.speech',1500);
+  const oo=msgsTo(500,'deedOffer',n).pop().c, sp=oo.clauses.find(k=>k.rule==='speech.animal');
+  ok(!oo.cond && sp && sp.cond && sp.cond.rooms==='private' && sp.cond.from===1200 && oo.clauses.filter(k=>k.cond).length===1, "only=pet.speech: just the animal-talk clause gets the when (the old BC+ words still work)");
+  // what the staff page's boxes type (extension/src/views/staff.js), a quoted room name and all
+  n=sent.length; await say(610,'?contract offer deep Moo 1w when room=private names="big barn" farm=in with=221397,232922 norole=owner people=2+ time=20:00-06:00 days=sun,sat gagged=yes kneeling=no arousal=60+ any=yes only=pet.speech,pet.hearing',1500);
+  const so=(msgsTo(500,'deedOffer',n).pop()||{}).c, sk=so&&so.clauses.filter(k=>k.cond), s1=sk&&sk[0]&&sk[0].cond;
+  ok(so && !so.cond && sk.length===2 && s1.names[0]==='big barn' && s1.farm==='in' && s1.members.join()==='221397,232922' && s1.who==='owner' && s1.whoHere===false && s1.pMin===2 && s1.pMax===-1
+     && s1.from===1200 && s1.to===360 && s1.days.join()==='0,6' && s1.state.gagged===true && s1.state.kneeling===false && s1.arMin===60 && s1.any===true,
+     "the staff page's full when: every piece lands on the animal talk and hearin' clauses ("+(sk?sk.map(k=>k.rule).join(", "):"none")+")");
+  n=sent.length; await say(610,'?contract offer deep Moo 1w when gagged=yes only=made.up',1500);
+  ok(!msgsTo(500,'deedOffer',n).length && /matched none/.test(all(n)), "only= a rule it hasn't: refused");
+  n=sent.length; await say(610,'?contract offer deep Moo 1w when sparkly=yes',1500);
+  ok(!msgsTo(500,'deedOffer',n).length && /don't know sparkly=/.test(all(n)), "a word it doesn't know: refused, with the ones it does");
+  n=sent.length; await say(610,'?contract show deep Moo when kneeling=no people=2-6',1500);
+  ok(/Its rules hold only while 2 to 6 others are there, while they're not kneelin'/.test(all(n)), "the preview says when");
   ok(!warns.some(w=>/deed contracts|auto contract|BC\+ offer/.test(w)), "no errors");
   out(fails?"FAIL ("+fails+")":"ALL OK"); process.exit(fails?1:0);
 })().catch(e=>{ out("ERROR",e&&e.stack||e); process.exit(1); });

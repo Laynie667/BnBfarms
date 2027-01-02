@@ -13,8 +13,10 @@ import { KIND_NAMES, type PunMake } from "../rules/punish";
 import { runsDeed } from "../peers";
 import { BOT } from "../config";
 import { dealsMine, dealsWrote, dealOf, live, newDraft, putDraft, dropDraft, offer, withdraw, sign, decline, endIt, askLetOut, markBroken, takeFreedom, freedomDue, signCheck, plea,
-  mayEnd, askDeeds, theirDeeds, waitsBehind, adds, clauseWords, brings, setWords, makeWords, lengthWords, mins, pmapName, END_WORDS, HOW_WORDS, SIGN_WHY, MAX_CLAUSES, MAX_PUNS, MAX_MINS, type Deal, type Clause, type EndBy } from "../deeds";
-import { Field } from "./rules";
+  mayEnd, askDeeds, theirDeeds, waitsBehind, adds, always, hasWhen, WHEN_FROM, clauseWords, brings, setWords, makeWords, lengthWords, mins, pmapName, END_WORDS, HOW_WORDS, SIGN_WHY, MAX_CLAUSES, MAX_PUNS, MAX_MINS, type Deal, type Clause, type EndBy } from "../deeds";
+import { Field, CondEdit } from "./rules";
+import { condWords } from "../rules/cond";
+import { freshCond } from "../rules/types";
 import { MakeCard } from "./punish";
 import { PlanForm } from "./shifts";
 import { planSetWords } from "../shifts";
@@ -136,6 +138,7 @@ function Read(props: { c: Deal }) {
         <p>{mineSide ? "Written by " + who(c.writer) : "Written by you" + (c.signer ? ", for " + who(c.signer) : "")}.
           {" "}It holds {lengthWords(c)}{c.st === "signed" && c.until ? " (" + mins((c.until - now()) / 60000) + " left)" : ""}. Who may end it early: {END_WORDS[c.end]} (the writer can always let {mineSide ? "you" : "them"} go).
           {c.hard ? " It needs hardcore: signin' it puts " + (mineSide ? "you" : "them") + " in hardcore for its length, with the writer holdin' a key." : ""}</p>
+        {!always(c.cond) && <p>{"⏰ "}Its rules hold only <b>{condWords(c.cond, !mineSide)}</b>.{" "}<small class="muted">(The rest of the time they're there, but sleepin'. Clauses in words and shifts hold all the time.)</small></p>}
         {c.note && <p class="say">{c.note}</p>}
         {c.st === "ended" && <p class="muted">Over: {HOW_WORDS[c.how] || c.how}.</p>}
       </div>
@@ -145,6 +148,7 @@ function Read(props: { c: Deal }) {
           <li><span class="grow"><b>{n + 1}. {clauseWords(c, k)}</b>{k.k === "rule" && <small class="muted"> (a rule: it notices a break itself)</small>}
             {k.k === "shift" && <small class="muted"> (a shift: on their Shifts page while it binds; leavin' it early breaks it)</small>}
             {k.k === "rule" && setWords(k.rule, k.set) && <span><br /><small>{setWords(k.rule, k.set)}</small></span>}
+            {k.k === "rule" && !always(k.cond) && <span><br /><small>{"⏰ "}This one holds only {condWords(k.cond!, !mineSide)}</small></span>}
             {mineSide && c.st !== "ended" && waitNote(c, k) && <span><br /><small class="muted">{"\u23f3 "}{waitNote(c, k)}</small></span>}
             <br /><small class="muted">Breakin' it brings: {brings(c, k)}</small></span>
             {!mineSide && c.st === "signed" && k.k === "text" && <button class="btn" onClick={() => say(markBroken(c.id, n) || "Marked: their Deed counts it.")}>Mark it broken</button>}
@@ -201,6 +205,11 @@ function Desk(props: { c: Deal }) {
         <label class="tick"><input type="checkbox" checked={c.hard} onChange={(e) => put({ hard: ticked(e) })} /> It needs hardcore: signin' puts them in it for its length, with you holdin' a key (then their safeword asks their keyholders, instead of endin' it)</label>
       </div>
       <div class="card">
+        <h2>{"⏰ "}When its rules hold</h2>
+        <p class="muted">Always, unless you say. Pick rooms, people, times and days, or their state (bound, gagged, kneelin', in a trance, denied...), and its rules only bite then: the rest of the time they sleep. A rule clause can have its own instead (on the clause). It needs their Deed at {WHEN_FROM} or newer.</p>
+        <CondEdit c={c.cond} off={false} noEnd them on={(x) => put({ cond: x })} />
+      </div>
+      <div class="card">
         <h2>The clauses <span class="muted">{c.clauses.length} of {MAX_CLAUSES}</span></h2>
         {c.clauses.map((k, n) => <ClauseEdit c={c} k={k} n={n} put={(p) => putClause(n, p)} drop={() => put({ clauses: c.clauses.filter((_, i) => i !== n) })} />)}
         {c.clauses.length < MAX_CLAUSES && <div>
@@ -234,6 +243,7 @@ function Desk(props: { c: Deal }) {
         <h2>Offer it</h2>
         {room.length ? <label class="field"><span>To</span><select value={String(to)} onChange={(e) => setTo(Number(val(e)))}><option value="0">(somebody in the room with the Deed)</option>{room.map((m) => <option value={String(m)}>{who(m)}</option>)}</select></label>
           : <p class="muted">Nobody in the room runs the Deed just now.</p>}
+        {hasWhen(c) && <p class="muted">{"⏰ "}It has a {"“"}when{"”"}, so it goes only to a Deed at {WHEN_FROM} or newer (an older one would hold its rules all the time).</p>}
         <button class="btn" disabled={!to || !c.clauses.length} onClick={() => { const w = offer(c.id, to); setMsg(w || "Offered: they read it, and sign it or turn it down."); draw(); }}>Offer it</button>
         <button class="btn" onClick={() => { dropDraft(c.id); back(); }}>Throw this draft away</button>
         {msg && <div class="say">{msg}</div>}
@@ -249,6 +259,8 @@ function ClauseEdit(props: { c: Deal; k: Clause; n: number; put: (p: Partial<Cla
       {k.k === "shift" && <small class="muted">Theirs for as long as the Deed binds; leavin' it early breaks this clause. (To change it, take it out and add it again.)</small>}
       {k.k === "rule" && d && <div><small class="muted">{d.about}</small>
         {d.settings.map((s: SetDef) => <Field s={s} v={s.id in k.set ? k.set[s.id] : s.def} off={false} on={(v) => put({ set: { ...k.set, [s.id]: v } })} />)}</div>}
+      {k.k === "rule" && <label class="tick"><input type="checkbox" checked={!!k.cond} onChange={(e) => put({ cond: ticked(e) ? { ...(always(c.cond) ? freshCond() : c.cond) } : undefined })} /> This rule has its own {"“"}when{"”"} (instead of the Deed's)</label>}
+      {k.k === "rule" && k.cond && <CondEdit c={k.cond} off={false} noEnd them on={(x) => put({ cond: x })} />}
       {k.k === "text" && <label class="field"><span>The clause</span><input value={k.text} maxLength={300} onInput={(e) => put({ text: val(e) })} /></label>}
       <div class="field"><span>Breakin' it brings</span><div class="row">
         {c.puns.length ? c.puns.map((p, i) => <label class="tick"><input type="checkbox" checked={k.pi.includes(i)} onChange={(e) => put({ pi: ticked(e) ? [...k.pi, i] : k.pi.filter((x) => x !== i) })} /> {punName(p)}</label>)

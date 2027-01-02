@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — The Farmhand's Deed
 // @namespace    bnbfarm
-// @version      0.34.0
+// @version      0.35.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-deed.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -238,7 +238,7 @@ One of mods you are using is using an old version of SDK. It will work for now b
   var isMember = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 > 0 && v3 < 1e9;
 
   // deed/src/config.ts
-  var VERSION = true ? "0.34.0" : "0.0.0";
+  var VERSION = true ? "0.35.0" : "0.0.0";
   var BOT = 260239;
   var PROPRIETORS = [221397, 232922];
   var PRIVATE_SELF = [221397];
@@ -2079,7 +2079,7 @@ textarea{font:inherit;color:var(--t);background:var(--well);border:1px solid var
 div.field>span:first-child{font-size:13px;color:var(--m)}div.field .row{gap:2px 14px}
 label.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}label.field>span:first-child{font-size:13px;color:var(--m)}
 div.dose{border-left:3px solid var(--a);padding:2px 0 2px 10px;margin:8px 0}div.dose label.field{margin:6px 0}
-.cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}
+.cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}.cond details{margin:6px 0}.cond summary{cursor:pointer}.cond .states{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 12px}.cond .states .field{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;margin:2px 0}.cond .states .field>span:first-child{flex:1}.cond .states select{min-height:30px;padding:3px 6px;max-width:60%}
 .chip.warn{border-color:#c9a35b}
 .say.bad{color:var(--bad)}
 .ledger li{align-items:baseline}
@@ -2391,7 +2391,27 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (x2.climb === true) out.climb = true;
     return out;
   }
-  var freshCond = () => ({ rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0 });
+  var freshCond = () => ({
+    any: false,
+    rooms: "any",
+    names: [],
+    namesIn: true,
+    who: "",
+    whoHere: true,
+    members: [],
+    membersHere: true,
+    from: -1,
+    to: -1,
+    until: 0,
+    days: [],
+    state: {},
+    arMin: 0,
+    arMax: 100,
+    pMin: 0,
+    pMax: -1,
+    farm: "",
+    map: ""
+  });
 
   // deed/src/rules/cond.ts
   var roomChars = () => (W.ChatRoomCharacter || []).map((c3) => c3 && c3.MemberNumber).filter((m3) => isMember(m3) && m3 !== me());
@@ -2403,39 +2423,125 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return !!(R3 && (R3.Private === true || Array.isArray(R3.Visibility) && !R3.Visibility.includes("All")));
   }
+  var mapRoom = () => {
+    const m3 = W.ChatRoomData && W.ChatRoomData.MapData;
+    return !!m3 && typeof m3.Type === "string" && m3.Type !== "Never";
+  };
   var roomName = () => String(W.ChatRoomData && W.ChatRoomData.Name || "");
   var inWindow = (from, to, minute2) => from === to ? true : from < to ? minute2 >= from && minute2 < to : minute2 >= from || minute2 < to;
+  var pl = () => W.Player || null;
+  function ask(name) {
+    const p3 = pl(), f4 = p3 && p3[name];
+    try {
+      return typeof f4 === "function" ? !!f4.call(p3) : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  function level(name) {
+    const p3 = pl(), f4 = p3 && p3[name];
+    try {
+      return typeof f4 === "function" ? Number(f4.call(p3)) || 0 : 0;
+    } catch (e3) {
+      return 0;
+    }
+  }
+  var worn = (group) => {
+    try {
+      return typeof W.InventoryGet === "function" && W.Player ? W.InventoryGet(W.Player, group) : null;
+    } catch (e3) {
+      return null;
+    }
+  };
+  function leashed() {
+    const by = W.ChatRoomLeashPlayer;
+    if (typeof by === "number" && by > 0) return true;
+    const it = worn("ItemNeckRestraints");
+    return !!it && /leash|chain|rope/i.test(String(it.Asset && it.Asset.Name || ""));
+  }
+  function tranced() {
+    const p3 = pl();
+    const s3 = p3 && p3.LSCG && p3.LSCG.StateModule && p3.LSCG.StateModule.states;
+    return Array.isArray(s3) && s3.some((x2) => !!x2 && x2.type === "hypnotized" && x2.active === true);
+  }
+  var hooks = {};
+  var stateHook = (k3, f4) => {
+    hooks[k3] = f4;
+  };
+  var STATES = [
+    { id: "bound", label: "arms bound", is: () => ask("CanInteract") === false },
+    { id: "legs", label: "legs bound (can't walk)", is: () => ask("CanWalk") === false },
+    { id: "gagged", label: "gagged", is: () => ask("CanTalk") === false },
+    { id: "blind", label: "blindfolded", is: () => level("GetBlindLevel") > 0 || ask("IsBlind") === true },
+    { id: "deaf", label: "hearin' muffled", is: () => level("GetDeafLevel") > 0 },
+    { id: "kneeling", label: "kneelin'", is: () => ask("IsKneeling") === true },
+    { id: "collared", label: "collared", is: () => !!worn("ItemNeck") },
+    { id: "leashed", label: "leashed", is: leashed },
+    { id: "naked", label: "naked", is: () => ask("IsNaked") === true },
+    { id: "chaste", label: "in chastity", is: () => ask("IsChaste") === true || ask("IsVulvaChaste") === true },
+    { id: "tranced", label: "in a trance (LSCG)", is: tranced },
+    { id: "denied", label: "denied (your denial switch)", is: () => !!hooks.denied && hooks.denied() },
+    { id: "shift", label: "on a shift", is: () => !!hooks.shift && hooks.shift() },
+    { id: "hard", label: "in hardcore", is: () => hardOn() }
+  ];
+  var STATE_OF = new Map(STATES.map((s3) => [s3.id, s3]));
+  var isStateKey = (k3) => typeof k3 === "string" && STATE_OF.has(k3);
+  var arousal = () => {
+    const a3 = W.Player && W.Player.ArousalSettings;
+    const n3 = a3 ? Number(a3.Progress) : 0;
+    return isFinite(n3) ? Math.max(0, Math.min(100, n3)) : 0;
+  };
+  var asking = false;
   function met(c3) {
     if (c3.until && now() >= c3.until) return false;
-    if (c3.from >= 0 && c3.to >= 0) {
-      const d3 = /* @__PURE__ */ new Date();
-      if (!inWindow(c3.from, c3.to, d3.getHours() * 60 + d3.getMinutes())) return false;
+    if (asking) return false;
+    asking = true;
+    try {
+      return parts(c3);
+    } finally {
+      asking = false;
     }
-    const room2 = c3.rooms !== "any" || c3.names.length > 0 || !!c3.who || c3.members.length > 0;
-    if (!room2) return true;
-    if (!inRoom() || !W.ChatRoomData) return false;
-    if (c3.rooms !== "any" && c3.rooms === "private" !== roomPrivate()) return false;
+  }
+  function parts(c3) {
+    const out = [];
+    const d3 = c3.from >= 0 || c3.days.length ? /* @__PURE__ */ new Date() : null;
+    if (d3 && c3.from >= 0 && c3.to >= 0) out.push(inWindow(c3.from, c3.to, d3.getHours() * 60 + d3.getMinutes()));
+    if (d3 && c3.days.length) out.push(c3.days.includes(d3.getDay()));
+    for (const k3 of Object.keys(c3.state)) {
+      const s3 = STATE_OF.get(k3);
+      if (s3) out.push(s3.is() === c3.state[k3]);
+    }
+    if (c3.arMin > 0 || c3.arMax < 100) {
+      const a3 = arousal();
+      out.push(a3 >= c3.arMin && a3 <= c3.arMax);
+    }
+    const R3 = inRoom() && !!W.ChatRoomData;
+    const people = R3 ? roomChars() : [];
+    if (c3.rooms !== "any") out.push(R3 && c3.rooms === "private" === roomPrivate());
     if (c3.names.length) {
-      const n3 = roomName().toLowerCase(), hit = c3.names.some((f4) => n3.includes(f4));
-      if (hit !== c3.namesIn) return false;
+      const n3 = roomName().toLowerCase();
+      out.push(R3 && c3.names.some((f4) => n3.includes(f4)) === c3.namesIn);
     }
-    if (c3.who) {
-      const there = roomChars().some((m3) => {
-        const r3 = rankOf(m3);
-        return r3 !== "blocked" && ix(r3) <= ix(c3.who);
-      });
-      if (there !== c3.whoHere) return false;
+    if (c3.who) out.push(R3 && people.some((m3) => {
+      const r3 = rankOf(m3);
+      return r3 !== "blocked" && ix(r3) <= ix(c3.who);
+    }) === c3.whoHere);
+    if (c3.members.length) out.push(R3 && c3.members.some((m3) => people.includes(m3)) === c3.membersHere);
+    if (c3.pMin > 0 || c3.pMax >= 0) {
+      const n3 = people.filter((m3) => m3 !== BOT).length;
+      out.push(R3 && n3 >= c3.pMin && (c3.pMax < 0 || n3 <= c3.pMax));
     }
-    if (c3.members.length) {
-      const there = c3.members.some((m3) => roomChars().includes(m3));
-      if (there !== c3.membersHere) return false;
-    }
-    return true;
+    if (c3.farm) out.push(R3 && people.includes(BOT) === (c3.farm === "in"));
+    if (c3.map) out.push(R3 && mapRoom() === (c3.map === "map"));
+    if (!out.length) return true;
+    return c3.any ? out.some(Boolean) : out.every(Boolean);
   }
   var minute = (v3) => typeof v3 === "number" && Number.isInteger(v3) && v3 >= 0 && v3 < 1440 ? v3 : -1;
+  var intIn = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
   function cleanCond(raw) {
     const c3 = freshCond(), d3 = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
     if (!d3) return c3;
+    c3.any = d3.any === true;
     if (d3.rooms === "public" || d3.rooms === "private") c3.rooms = d3.rooms;
     if (Array.isArray(d3.names)) c3.names = d3.names.map((x2) => oneLine(x2, 40).toLowerCase()).filter((x2) => x2.length > 0).slice(0, 10);
     c3.namesIn = d3.namesIn !== false;
@@ -2450,18 +2556,49 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       c3.to = -1;
     }
     c3.until = typeof d3.until === "number" && isFinite(d3.until) && d3.until > 0 && d3.until < 4e12 ? d3.until : 0;
+    if (Array.isArray(d3.days)) c3.days = [...new Set(d3.days.filter((x2) => Number.isInteger(x2) && x2 >= 0 && x2 <= 6))].sort();
+    if (c3.days.length === 7) c3.days = [];
+    if (d3.state && typeof d3.state === "object" && !Array.isArray(d3.state)) {
+      for (const [k3, v3] of Object.entries(d3.state)) if (isStateKey(k3) && typeof v3 === "boolean") c3.state[k3] = v3;
+    }
+    c3.arMin = intIn(d3.arMin, 0, 100, 0);
+    c3.arMax = intIn(d3.arMax, 0, 100, 100);
+    if (c3.arMin > c3.arMax) [c3.arMin, c3.arMax] = [c3.arMax, c3.arMin];
+    c3.pMin = intIn(d3.pMin, 0, 50, 0);
+    c3.pMax = intIn(d3.pMax, -1, 50, -1);
+    if (c3.pMax >= 0 && c3.pMin > c3.pMax) c3.pMin = c3.pMax;
+    if (d3.farm === "in" || d3.farm === "out") c3.farm = d3.farm;
+    if (d3.map === "map" || d3.map === "flat") c3.map = d3.map;
     return c3;
   }
   var hhmm = (m3) => String(Math.floor(m3 / 60)).padStart(2, "0") + ":" + String(m3 % 60).padStart(2, "0");
-  function condWords(c3) {
-    const bits = [];
+  var DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function condBits(c3, them) {
+    const bits = [], you = them ? "they're" : "you're", your = them ? "their" : "your";
     if (c3.rooms !== "any") bits.push("in " + c3.rooms + " rooms");
     if (c3.names.length) bits.push((c3.namesIn ? "in rooms named " : "not in rooms named ") + c3.names.map((n3) => "\u201C" + n3 + "\u201D").join(" or "));
-    if (c3.who) bits.push((c3.whoHere ? "while " : "while no ") + c3.who + (c3.whoHere ? " or higher is in the room" : " or higher is in the room"));
-    if (c3.members.length) bits.push((c3.membersHere ? "while " : "while none of ") + c3.members.map((m3) => "#" + m3).join(", ") + (c3.membersHere ? " is there" : " is there"));
+    if (c3.farm) bits.push(c3.farm === "in" ? "in the farm's room" : "anywhere but the farm's room");
+    if (c3.map) bits.push(c3.map === "map" ? "in map rooms" : "in rooms without a map");
+    if (c3.who) bits.push((c3.whoHere ? "while " : "while no ") + c3.who + " or higher is in the room");
+    if (c3.members.length) bits.push((c3.membersHere ? "while " : "while none of ") + c3.members.map((m3) => "#" + m3).join(", ") + " is there");
+    if (c3.pMax === 0) bits.push("while nobody else is there");
+    else if (c3.pMin > 0 && c3.pMax > 0) bits.push("while " + c3.pMin + " to " + c3.pMax + " others are there");
+    else if (c3.pMin > 0) bits.push("while at least " + c3.pMin + " other" + (c3.pMin === 1 ? " is" : "s are") + " there");
+    else if (c3.pMax > 0) bits.push("while at most " + c3.pMax + " other" + (c3.pMax === 1 ? " is" : "s are") + " there");
+    for (const s3 of STATES) if (typeof c3.state[s3.id] === "boolean") bits.push((c3.state[s3.id] ? "while " + you + " " : "while " + you + " not ") + s3.label);
+    if (c3.arMin > 0 && c3.arMax < 100) bits.push("while " + your + " arousal is " + c3.arMin + " to " + c3.arMax);
+    else if (c3.arMin > 0) bits.push("while " + your + " arousal is " + c3.arMin + " or more");
+    else if (c3.arMax < 100) bits.push("while " + your + " arousal is " + c3.arMax + " or less");
     if (c3.from >= 0) bits.push("from " + hhmm(c3.from) + " to " + hhmm(c3.to));
-    if (c3.until) bits.push("until " + new Date(c3.until).toLocaleString(void 0, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
-    return bits.length ? bits.join(", ") : "always";
+    if (c3.days.length) bits.push("on " + c3.days.map((x2) => DAY_NAMES[x2]).join(", "));
+    return bits;
+  }
+  function condWords(c3, them) {
+    const bits = condBits(c3, them);
+    const end = c3.until ? "until " + new Date(c3.until).toLocaleString(void 0, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    if (!bits.length) return end || "always";
+    const when2 = c3.any && bits.length > 1 ? "any of: " + bits.join("; or ") : bits.join(", ");
+    return end ? when2 + ", " + end : when2;
   }
 
   // deed/src/rules/engine.ts
@@ -3038,7 +3175,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
 
   // deed/src/rules/speech.ts
-  function parts(s3) {
+  function parts2(s3) {
     let ranges = [];
     try {
       if (typeof W.SpeechGetOOCRanges === "function") ranges = [...W.SpeechGetOOCRanges(s3)];
@@ -3060,10 +3197,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (pos < s3.length) out.push({ text: s3.slice(pos), ooc: false });
     return out;
   }
-  var spoken = (s3) => parts(s3).filter((p3) => !p3.ooc).map((p3) => p3.text).join(" ").replace(/\s+/g, " ").trim();
-  var hasOOC = (s3) => parts(s3).some((p3) => p3.ooc);
+  var spoken = (s3) => parts2(s3).filter((p3) => !p3.ooc).map((p3) => p3.text).join(" ").replace(/\s+/g, " ").trim();
+  var hasOOC = (s3) => parts2(s3).some((p3) => p3.ooc);
   var onlyOOC = (s3) => hasOOC(s3) && !/[\p{L}\p{N}]/u.test(spoken(s3));
-  var onSpoken = (s3, f4) => parts(s3).map((p3) => p3.ooc || !/\S/.test(p3.text) ? p3.text : f4(p3.text)).join("");
+  var onSpoken = (s3, f4) => parts2(s3).map((p3) => p3.ooc || !/\S/.test(p3.text) ? p3.text : f4(p3.text)).join("");
   var esc = (t3) => t3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   var hasWord = (text, w3) => new RegExp("(^|[^\\p{L}\\p{N}])" + esc(w3) + "($|[^\\p{L}\\p{N}])", "iu").test(text);
   var wordsOf = (text) => text.split(/\s+/).map((w3) => w3.replace(/[^\p{L}\p{N}'-]/gu, "")).filter((w3) => w3.length > 0);
@@ -3544,9 +3681,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return Object.keys(c3).length ? c3 : void 0;
   }
-  var worn = (group) => typeof W.InventoryGet === "function" && W.Player ? W.InventoryGet(W.Player, group) : null;
+  var worn2 = (group) => typeof W.InventoryGet === "function" && W.Player ? W.InventoryGet(W.Player, group) : null;
   function capture(group) {
-    const it = worn(group);
+    const it = worn2(group);
     if (!it || !it.Asset) return null;
     const s3 = { asset: it.Asset.Name, name: oneLine(it.Craft && typeof it.Craft.Name === "string" && it.Craft.Name || it.Asset.Description || it.Asset.Name, 60) };
     if (it.Color !== void 0) s3.color = clone(it.Color);
@@ -3590,14 +3727,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return true;
   };
   function lockOn(group, lock2, holder2) {
-    const it = worn(group);
+    const it = worn2(group);
     if (!lock2 || !it || !lockFits(lock2) || typeof W.InventoryLock !== "function") return false;
     if (it.Property && it.Property.LockedBy) return it.Property.LockedBy === lock2;
     if (typeof W.InventoryDoesItemAllowLock === "function" && !W.InventoryDoesItemAllowLock(it)) return false;
     try {
       const c3 = holder2 === me() ? W.Player : (W.ChatRoomCharacter || []).find((x2) => x2 && x2.MemberNumber === holder2) || null;
       W.InventoryLock(W.Player, it, lock2, c3, false);
-      const p3 = worn(group);
+      const p3 = worn2(group);
       if (p3 && p3.Property && p3.Property.LockedBy === lock2 && !c3 && holder2 > 0) p3.Property.LockMemberNumber = holder2;
       return !!(p3 && p3.Property && p3.Property.LockedBy === lock2);
     } catch (e3) {
@@ -3605,7 +3742,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   function unlock2(group) {
-    const it = worn(group);
+    const it = worn2(group);
     try {
       if (it && it.Property && it.Property.LockedBy && typeof W.InventoryUnlock === "function") W.InventoryUnlock(W.Player, it, false);
     } catch (e3) {
@@ -3615,7 +3752,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (typeof W.InventoryWear !== "function" || !W.Player) return false;
     try {
       W.InventoryWear(W.Player, s3.asset, group, s3.color ?? null, s3.difficulty ?? null, me(), s3.craft ?? null, false);
-      const now2 = worn(group);
+      const now2 = worn2(group);
       if (!now2 || now2.Asset.Name !== s3.asset) return false;
       if (s3.property) now2.Property = clone(s3.property);
       if (lock2) lockOn(group, lock2, holder2);
@@ -3632,7 +3769,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
   }
   var lockedWith = (group) => {
-    const it = worn(group);
+    const it = worn2(group);
     return it && it.Property && typeof it.Property.LockedBy === "string" ? it.Property.LockedBy : "";
   };
   function push() {
@@ -3657,13 +3794,13 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return s3;
   };
   function matches(group, s3, strict) {
-    const it = worn(group);
+    const it = worn2(group);
     if (!it || it.Asset.Name !== s3.asset) return false;
     if (!strict) return true;
     return canon(it.Color ?? null) === canon(s3.color ?? null) && canon(comparable(it.Property)) === canon(comparable(s3.property)) && canon(it.Craft ?? null) === canon(s3.craft ?? null);
   }
   function restyle(group, s3) {
-    const it = worn(group);
+    const it = worn2(group);
     if (!it || it.Asset.Name !== s3.asset) return false;
     const lockBits = {};
     if (it.Property) {
@@ -3888,11 +4025,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return none2;
   }
   var outfitWords = (pieces2) => {
-    const n3 = (k3) => pieces2.filter((p3) => p3.kind === k3).length, parts2 = [];
-    if (n3("item")) parts2.push(n3("item") + " restraint" + (n3("item") === 1 ? "" : "s"));
-    if (n3("cloth")) parts2.push(n3("cloth") + " piece" + (n3("cloth") === 1 ? "" : "s") + " of clothin'");
-    if (n3("body")) parts2.push(n3("body") + " of the body's own");
-    return parts2.join(", ") || "nothin'";
+    const n3 = (k3) => pieces2.filter((p3) => p3.kind === k3).length, parts3 = [];
+    if (n3("item")) parts3.push(n3("item") + " restraint" + (n3("item") === 1 ? "" : "s"));
+    if (n3("cloth")) parts3.push(n3("cloth") + " piece" + (n3("cloth") === 1 ? "" : "s") + " of clothin'");
+    if (n3("body")) parts3.push(n3("body") + " of the body's own");
+    return parts3.join(", ") || "nothin'";
   };
   var fitCache = /* @__PURE__ */ new Map();
   function craftSlots(item) {
@@ -4253,7 +4390,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       tries[g2] = 0;
       return false;
     }
-    const it = worn(g2), sl = slotOf(g2), bareOK = !sl || sl.bare;
+    const it = worn2(g2), sl = slotOf(g2), bareOK = !sl || sl.bare;
     let act = "";
     let spec;
     if (!it) {
@@ -4629,7 +4766,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const n3 = S4().now;
     if (!n3) return;
     S4().now = null;
-    const pl = plans().find((x2) => x2.id === n3.id);
+    const pl2 = plans().find((x2) => x2.id === n3.id);
     if (n3.mode === "days" && how !== "early") S4().done[n3.id] = dayKey(n3.start);
     if (n3.worked > 0) bump("shiftMs", n3.worked);
     if (how === "done") bump("shifts");
@@ -4643,17 +4780,17 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (C4 && typeof C4.droneShiftEnd === "function") C4.droneShiftEnd();
     }
     tellFarm(false, how);
-    if (pl && pl.pun) {
+    if (pl2 && pl2.pun) {
       if (how === "early") {
-        pl.mins = Math.max(15, pl.mins - Math.floor(n3.worked / 6e4));
-        owedRest[pl.id] = now() + 10 * 6e4;
-      } else if (how !== "gone") S4().plans = plans().filter((x2) => x2 !== pl);
+        pl2.mins = Math.max(15, pl2.mins - Math.floor(n3.worked / 6e4));
+        owedRest[pl2.id] = now() + 10 * 6e4;
+      } else if (how !== "gone") S4().plans = plans().filter((x2) => x2 !== pl2);
     }
     save();
     changed();
-    if (pl && (pl.pun || pl.ct) && how !== "gone") for (const f4 of boundHooks) {
+    if (pl2 && (pl2.pun || pl2.ct) && how !== "gone") for (const f4 of boundHooks) {
       try {
-        f4(pl, how, by, n3.worked);
+        f4(pl2, how, by, n3.worked);
       } catch (e3) {
       }
     }
@@ -5066,6 +5203,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   var MAX_OFFERS = 5;
   var MAX_MINS = 30 * 1440;
   var FREE_DAYS = 30;
+  var WHEN_FROM = "0.35.0";
   var DAY2 = 864e5;
   var SEAL = "FarmhandDeedSeal";
   var int = (v3, lo, hi2, d3) => typeof v3 === "number" && isFinite(v3) ? Math.max(lo, Math.min(hi2, Math.round(v3))) : d3;
@@ -5111,6 +5249,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (!defOf(r3)) return null;
       c3.rule = r3;
       c3.set = cleanSettings(r3, x2.set);
+      if (x2.cond && typeof x2.cond === "object") c3.cond = bareCond(cleanCond(x2.cond));
     } else if (c3.k === "shift") {
       c3.sp = cleanSp(x2.sp);
       const w3 = planSetWords(c3.sp);
@@ -5141,6 +5280,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       dress: x2.dress !== false
     };
   }
+  var bareCond = (c3) => ({ ...c3, until: 0 });
+  var always = (c3) => !c3 || condWords(c3) === "always";
+  var hasWhen = (c3) => !always(c3.cond) || c3.clauses.some((k3) => k3.k === "rule" && !always(k3.cond));
+  var whenOf = (c3, k3) => k3.k === "rule" && k3.cond && !always(k3.cond) ? k3.cond : c3.cond;
   var isEnd = (v3) => v3 === "either" || v3 === "writer" || v3 === "keys" || v3 === "farm";
   var isSt = (v3) => v3 === "draft" || v3 === "offered" || v3 === "signed" || v3 === "ended" || v3 === "declined";
   var FARM_LETS_GO = ["body.orgasm"];
@@ -5170,6 +5313,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       mins: int(x2.mins, 0, MAX_MINS, 1440),
       end: isEnd(x2.end) ? x2.end : "writer",
       hard: x2.hard === true,
+      cond: bareCond(cleanCond(x2.cond)),
       st: isSt(x2.st) ? x2.st : "draft",
       at: int(x2.at, 0, T4, 0),
       signedAt: int(x2.signedAt, 0, T4, 0),
@@ -5182,7 +5326,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       was: x2.was && typeof x2.was === "object" ? x2.was : {}
     };
   }
-  var terms = (c3) => ({ id: c3.id, title: c3.title, note: c3.note, writer: c3.writer, signer: c3.signer, clauses: c3.clauses, puns: c3.puns, mins: c3.mins, end: c3.end, hard: c3.hard });
+  var terms = (c3) => ({ id: c3.id, title: c3.title, note: c3.note, writer: c3.writer, signer: c3.signer, clauses: c3.clauses, puns: c3.puns, mins: c3.mins, end: c3.end, hard: c3.hard, cond: c3.cond });
   var mine = () => st().deeds.mine;
   var wrote = () => st().deeds.wrote;
   var dealsMine = () => Object.values(mine()).sort((a3, b2) => b2.at - a3.at);
@@ -5345,6 +5489,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       return "They need to be in the room, with the Deed.";
     }
     if (!c3.clauses.length) return "A Deed needs a clause or two first.";
+    if (hasWhen(c3) && !verAtLeast(deedVer(to), WHEN_FROM)) return "Their Deed's too old for a \u201Cwhen\u201D: it would hold these rules all the time. They need " + WHEN_FROM + " or newer (or take the \u201Cwhen\u201D off).";
     c3.signer = to;
     c3.st = "offered";
     c3.at = now();
@@ -5408,7 +5553,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       log: d3.canLog,
       set: cleanSettings(k3.rule, k3.set),
       own: true,
-      cond: freshCond(),
+      cond: JSON.parse(JSON.stringify(whenOf(c3, k3))),
       by: c3.writer,
       at: now(),
       pun: { ids: k3.pi.map((i4) => c3.pmap[i4]).filter(Boolean), n: k3.n, win: k3.win, again: k3.again, ...k3.climb ? { climb: true } : {} },
@@ -5848,10 +5993,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   function initDeeds() {
     cleanDeeds();
     whenDealLive((ct) => live(mine()[ct]));
-    whenBound((pl, how) => {
-      if (pl.ct && how === "early") {
-        const c3 = mine()[pl.ct];
-        if (c3) broke(c3, pl.cn || 0, c3.writer);
+    whenBound((pl2, how) => {
+      if (pl2.ct && how === "early") {
+        const c3 = mine()[pl2.ct];
+        if (c3) broke(c3, pl2.cn || 0, c3.writer);
       }
     });
   }
@@ -7643,7 +7788,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const r3 = { id, name: d3.name, kind: d3.kind, why, by, start: t3, until: len ? t3 + len : 0 };
     if (d3.kind === "item") {
       if (!d3.group || !d3.item) return "";
-      const it = worn(d3.group);
+      const it = worn2(d3.group);
       Object.assign(r3, { group: d3.group, item: JSON.parse(JSON.stringify(d3.item)), lock: d3.lock || "", off: d3.off !== false, was: !!it && it.Asset.Name === d3.item.asset, ours: false });
     }
     if (d3.kind === "rule") {
@@ -7658,14 +7803,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     if (d3.kind === "outfit") {
       if (!d3.pieces || !d3.pieces.length) return "";
       Object.assign(r3, { lock: d3.lock || "", off: d3.off !== false, had: d3.pieces.filter((p3) => {
-        const it = worn(p3.group);
+        const it = worn2(p3.group);
         return !!it && it.Asset.Name === p3.item.asset;
       }).map((p3) => p3.group), locked: [] });
     }
     if (d3.kind === "curse") {
       const ps = d3.pieces && d3.pieces.length ? d3.pieces : null;
       Object.assign(r3, { lock: d3.lock || "", off: d3.off !== false, had: (ps || []).filter((p3) => {
-        const it = worn(p3.group);
+        const it = worn2(p3.group);
         return !!it && it.Asset.Name === p3.item.asset;
       }).map((p3) => p3.group), locked: [] });
       const c3 = curseMany(by || d3.by || me(), d3.kinds || ["item"], { strict: d3.strict !== false, lock: d3.lock || "", end: "lift" }, ps, !!d3.empty, id);
@@ -7844,7 +7989,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       st().rules[r3.rule] = { ...cur2, on: r3.prior.on, enforce: r3.prior.enforce, log: r3.prior.log, set: { ...r3.prior.set || cur2.set }, cond: { ...cur2.cond }, pun: { ...cur2.pun, ids: cur2.pun.ids.slice() } };
     }
     if (r3.kind === "item" && r3.group && r3.item) {
-      const it = worn(r3.group), lk = lockedWith(r3.group), mine3 = !lk || r3.ours && lk === r3.lock;
+      const it = worn2(r3.group), lk = lockedWith(r3.group), mine3 = !lk || r3.ours && lk === r3.lock;
       if (it && it.Asset.Name === r3.item.asset && mine3) {
         if (r3.off !== false && !r3.was && !running().some((x2) => x2.kind === "item" && x2.group === r3.group)) takeOff(r3.group);
         else if (lk && r3.ours) unlock2(r3.group);
@@ -7855,7 +8000,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       if (r3.kind === "curse") liftPunCurses(r3.id);
       let any = false;
       for (const pc of piecesOf(r3)) {
-        const g2 = pc.group, it = worn(g2), lk = lockedWith(g2), ours = (r3.locked || []).includes(g2);
+        const g2 = pc.group, it = worn2(g2), lk = lockedWith(g2), ours = (r3.locked || []).includes(g2);
         if (!it || it.Asset.Name !== pc.item.asset || lk && !(ours && lk === r3.lock)) continue;
         if (r3.off !== false && !(r3.had || []).includes(g2) && !running().some((x2) => holds2(x2, g2))) takeOff(g2);
         else if (lk && ours) unlock2(g2);
@@ -7974,7 +8119,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const t3 = Date.now();
     if (t3 < (restAt2[key] || 0)) return false;
     if (!first && t3 - (lastTry2[key] || 0) < 1200) return false;
-    const it = worn(g2), on2 = !!it && it.Asset.Name === s3.asset;
+    const it = worn2(g2), on2 = !!it && it.Asset.Name === s3.asset;
     const needLock = !!r3.lock && !lockedWith(g2) && !noLock2[key];
     if (on2 && !needLock) {
       tries2[key] = 0;
@@ -8030,8 +8175,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     for (const r3 of running().slice()) {
       if (r3.until && t3 >= r3.until) {
         if (r3.kind === "shift") {
-          const n3 = onShift(), pl = plans().find((x2) => x2.pun === r3.id);
-          if (n3 && pl && n3.id === pl.id) continue;
+          const n3 = onShift(), pl2 = plans().find((x2) => x2.pun === r3.id);
+          if (n3 && pl2 && n3.id === pl2.id) continue;
           endPun(r3.id, "missed", 0);
           continue;
         }
@@ -8204,11 +8349,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   };
   function initPunish() {
     whenBroken(onBroken);
-    whenBound((pl, how, by) => {
-      if (!pl.pun || !running().some((r3) => r3.id === pl.pun)) return;
-      if (how === "done") endPun(pl.pun, "worked", me());
-      else if (how === "safeword") endPun(pl.pun, "safeword", me());
-      else if (how === "let") endPun(pl.pun, "lifted", by);
+    whenBound((pl2, how, by) => {
+      if (!pl2.pun || !running().some((r3) => r3.id === pl2.pun)) return;
+      if (how === "done") endPun(pl2.pun, "worked", me());
+      else if (how === "safeword") endPun(pl2.pun, "safeword", me());
+      else if (how === "let") endPun(pl2.pun, "lifted", by);
     });
     addCheck((type, msg) => {
       const r3 = owedLines();
@@ -8596,7 +8741,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const [when2, setWhen] = d2(false), [cond, setCond] = d2(freshCond()), [end, setEnd] = d2("off"), [msg, setMsg] = d2("");
     const g2 = typeof src.group === "string" ? src.group : "";
     const slots = curseGroups().filter((s3) => !props.never.includes(s3.id) && !props.have.includes(s3.id)), sl = slots.find((s3) => s3.id === g2);
-    const has = !mn && g2 ? capture(g2) : null, worn2 = (src.from || "worn") === "worn";
+    const has = !mn && g2 ? capture(g2) : null, worn3 = (src.from || "worn") === "worn";
     const go3 = () => {
       if (!g2) {
         setMsg("Pick a slot first.");
@@ -8604,12 +8749,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       }
       const set = { strict, bare: sl && sl.bare ? bare : false, lock: sl && sl.body ? "" : lock2, cond: when2 ? cond : freshCond(), end };
       if (mn) {
-        askCurseDo(mn, "add", worn2 ? { group: g2, set } : { group: g2, set, src: cleanSrc(src) });
+        askCurseDo(mn, "add", worn3 ? { group: g2, set } : { group: g2, set, src: cleanSrc(src) });
         setMsg("Sent: their Deed curses it, if it lets you.");
         return;
       }
       let put2 = null;
-      if (!worn2) {
+      if (!worn3) {
         const f4 = specFrom(cleanSrc(src), g2, me());
         if (!f4.spec) {
           setMsg(CURSE_WHY[f4.why || "bad"]);
@@ -8625,8 +8770,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u{1F52E} Curse a slot" }),
       /* @__PURE__ */ u2(OneSource, { mn, m: src, put: (x2) => setSrc({ ...src, ...x2 }), groups: slots }),
-      g2 && worn2 && /* @__PURE__ */ u2("p", { class: "muted", children: mn ? "It keeps what's on it now (their Deed takes it down)." : has ? "It keeps what's on it now: " + has.name + "." : "Nothin's on it now: it's kept bare." }),
-      g2 && !worn2 && /* @__PURE__ */ u2("p", { class: "muted", children: "That's put on first, then the slot's cursed to keep it." }),
+      g2 && worn3 && /* @__PURE__ */ u2("p", { class: "muted", children: mn ? "It keeps what's on it now (their Deed takes it down)." : has ? "It keeps what's on it now: " + has.name + "." : "Nothin's on it now: it's kept bare." }),
+      g2 && !worn3 && /* @__PURE__ */ u2("p", { class: "muted", children: "That's put on first, then the slot's cursed to keep it." }),
       /* @__PURE__ */ u2("label", { class: "tick", children: [
         /* @__PURE__ */ u2("input", { type: "checkbox", checked: strict, onChange: (e3) => setStrict(ticked2(e3)) }),
         " Kept just as it is (its colour and settings come back too)"
@@ -9786,7 +9931,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("p", { class: "muted", children: [
           on2 ? on2 + " rule" + (on2 === 1 ? "" : "s") + " on." : "No rules on.",
           " The Rule book holds ",
-          /* @__PURE__ */ u2("b", { children: condWords(b2.book) }),
+          /* @__PURE__ */ u2("b", { children: condWords(b2.book, !!b2.mn) }),
           ', unless a rule has its own "when".',
           " ",
           "Your safeword is never the Rule book's to take: outside hardcore it lifts every rule, and in hardcore the ones that keep you from talkin'. Your owner, keyholders and the farm can always be reached."
@@ -9953,11 +10098,31 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     return d3.toISOString().slice(0, 16);
   };
   function CondEdit(props) {
-    const { c: c3, on: on2, off } = props, set = (p3) => on2({ ...c3, ...p3 });
+    const { c: c3, on: on2, off, them } = props, set = (p3) => on2({ ...c3, ...p3 });
+    const sv = (e3) => e3.currentTarget.value;
+    const num3 = (e3, d3) => {
+      const v3 = e3.currentTarget.value.trim();
+      return v3 === "" ? d3 : Math.round(Number(v3));
+    };
+    const more = c3.days.length > 0 || Object.keys(c3.state).length > 0 || c3.arMin > 0 || c3.arMax < 100 || c3.pMin > 0 || c3.pMax >= 0 || !!c3.farm || !!c3.map;
+    const setState = (k3, v3) => {
+      const st2 = { ...c3.state };
+      if (v3 === "yes") st2[k3] = true;
+      else if (v3 === "no") st2[k3] = false;
+      else delete st2[k3];
+      set({ state: st2 });
+    };
     return /* @__PURE__ */ u2("div", { class: "cond", children: [
       /* @__PURE__ */ u2("label", { class: "field", children: [
+        /* @__PURE__ */ u2("span", { children: "It holds" }),
+        /* @__PURE__ */ u2("select", { disabled: off, value: c3.any ? "any" : "all", onChange: (e3) => set({ any: sv(e3) === "any" }), children: [
+          /* @__PURE__ */ u2("option", { value: "all", children: "when all of these are so" }),
+          /* @__PURE__ */ u2("option", { value: "any", children: "when any one of these is so" })
+        ] })
+      ] }),
+      /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Rooms" }),
-        /* @__PURE__ */ u2("select", { disabled: off, value: c3.rooms, onChange: (e3) => set({ rooms: e3.currentTarget.value }), children: [
+        /* @__PURE__ */ u2("select", { disabled: off, value: c3.rooms, onChange: (e3) => set({ rooms: sv(e3) }), children: [
           /* @__PURE__ */ u2("option", { value: "any", children: "any room" }),
           /* @__PURE__ */ u2("option", { value: "public", children: "public rooms only" }),
           /* @__PURE__ */ u2("option", { value: "private", children: "private rooms only" })
@@ -9966,21 +10131,21 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Room names" }),
         /* @__PURE__ */ u2("span", { class: "row", children: [
-          /* @__PURE__ */ u2("select", { disabled: off, value: c3.namesIn ? "in" : "out", onChange: (e3) => set({ namesIn: e3.currentTarget.value === "in" }), children: [
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.namesIn ? "in" : "out", onChange: (e3) => set({ namesIn: sv(e3) === "in" }), children: [
             /* @__PURE__ */ u2("option", { value: "in", children: "only in rooms named" }),
             /* @__PURE__ */ u2("option", { value: "out", children: "never in rooms named" })
           ] }),
-          /* @__PURE__ */ u2("input", { disabled: off, value: c3.names.join(", "), placeholder: "bits of names, with commas", onInput: (e3) => set({ names: e3.currentTarget.value.split(",").map((x2) => x2.trim().toLowerCase()).filter((x2) => x2) }) })
+          /* @__PURE__ */ u2("input", { disabled: off, value: c3.names.join(", "), placeholder: "bits of names, with commas", onChange: (e3) => set({ names: e3.currentTarget.value.split(",").map((x2) => x2.trim().toLowerCase()).filter((x2) => x2) }) })
         ] })
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Somebody there" }),
         /* @__PURE__ */ u2("span", { class: "row", children: [
-          /* @__PURE__ */ u2("select", { disabled: off, value: c3.whoHere ? "here" : "gone", onChange: (e3) => set({ whoHere: e3.currentTarget.value === "here" }), children: [
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.whoHere ? "here" : "gone", onChange: (e3) => set({ whoHere: sv(e3) === "here" }), children: [
             /* @__PURE__ */ u2("option", { value: "here", children: "while in the room:" }),
             /* @__PURE__ */ u2("option", { value: "gone", children: "while not in the room:" })
           ] }),
-          /* @__PURE__ */ u2("select", { disabled: off, value: c3.who, onChange: (e3) => set({ who: e3.currentTarget.value }), children: [
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.who, onChange: (e3) => set({ who: sv(e3) }), children: [
             /* @__PURE__ */ u2("option", { value: "", children: "(anybody, no matter)" }),
             ["owner", "key", "lover", "mistress", "white", "friend"].map((r3) => /* @__PURE__ */ u2("option", { value: r3, children: [
               RANK_WORDS[r3] || r3,
@@ -9992,11 +10157,11 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "These people" }),
         /* @__PURE__ */ u2("span", { class: "row", children: [
-          /* @__PURE__ */ u2("select", { disabled: off, value: c3.membersHere ? "here" : "gone", onChange: (e3) => set({ membersHere: e3.currentTarget.value === "here" }), children: [
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.membersHere ? "here" : "gone", onChange: (e3) => set({ membersHere: sv(e3) === "here" }), children: [
             /* @__PURE__ */ u2("option", { value: "here", children: "while one's there" }),
             /* @__PURE__ */ u2("option", { value: "gone", children: "while none's there" })
           ] }),
-          /* @__PURE__ */ u2("input", { disabled: off, value: c3.members.join(", "), placeholder: "member numbers", onInput: (e3) => set({ members: e3.currentTarget.value.split(/[\s,]+/).map(Number).filter(isMember) }) })
+          /* @__PURE__ */ u2("input", { disabled: off, value: c3.members.join(", "), placeholder: "member numbers", onChange: (e3) => set({ members: e3.currentTarget.value.split(/[\s,]+/).map(Number).filter(isMember) }) })
         ] })
       ] }),
       /* @__PURE__ */ u2("label", { class: "field", children: [
@@ -10011,10 +10176,99 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             const v3 = mins3(e3.currentTarget.value);
             set({ to: v3, from: v3 < 0 ? -1 : c3.from < 0 ? v3 : c3.from });
           } }),
-          /* @__PURE__ */ u2("small", { class: "muted", children: "your clock; blank: any time" })
+          /* @__PURE__ */ u2("small", { class: "muted", children: [
+            them ? "their" : "your",
+            " clock; blank: any time"
+          ] })
         ] })
       ] }),
-      /* @__PURE__ */ u2("label", { class: "field", children: [
+      /* @__PURE__ */ u2("details", { open: more, children: [
+        /* @__PURE__ */ u2("summary", { children: [
+          "More: days, how many are there, the farm's room, ",
+          them ? "their" : "your",
+          " state, ",
+          them ? "their" : "your",
+          " arousal"
+        ] }),
+        /* @__PURE__ */ u2("div", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "Days" }),
+          /* @__PURE__ */ u2("div", { class: "row", children: [
+            DAY_NAMES.map((n3, i4) => /* @__PURE__ */ u2("label", { class: "tick", children: [
+              /* @__PURE__ */ u2(
+                "input",
+                {
+                  type: "checkbox",
+                  disabled: off,
+                  checked: c3.days.includes(i4),
+                  onChange: (e3) => set({ days: e3.currentTarget.checked ? [...c3.days, i4].sort() : c3.days.filter((x2) => x2 !== i4) })
+                }
+              ),
+              " ",
+              n3
+            ] })),
+            /* @__PURE__ */ u2("small", { class: "muted", children: "none ticked: every day" })
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "How many others are there" }),
+          /* @__PURE__ */ u2("span", { class: "row", children: [
+            "at least ",
+            /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 50, disabled: off, style: "width:5em", value: c3.pMin > 0 ? String(c3.pMin) : "", placeholder: "0", onInput: (e3) => set({ pMin: Math.max(0, num3(e3, 0)) }) }),
+            "at most ",
+            /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 50, disabled: off, style: "width:5em", value: c3.pMax >= 0 ? String(c3.pMax) : "", placeholder: "any", onInput: (e3) => set({ pMax: num3(e3, -1) }) }),
+            /* @__PURE__ */ u2("small", { class: "muted", children: [
+              "at most 0: only while ",
+              them ? "they're" : "you're",
+              " alone (the farm's bot doesn't count)"
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "The farm's room" }),
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.farm, onChange: (e3) => set({ farm: sv(e3) }), children: [
+            /* @__PURE__ */ u2("option", { value: "", children: "no matter" }),
+            /* @__PURE__ */ u2("option", { value: "in", children: "only in the farm's room (its bot is there)" }),
+            /* @__PURE__ */ u2("option", { value: "out", children: "anywhere but the farm's room" })
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: "Map rooms" }),
+          /* @__PURE__ */ u2("select", { disabled: off, value: c3.map, onChange: (e3) => set({ map: sv(e3) }), children: [
+            /* @__PURE__ */ u2("option", { value: "", children: "no matter" }),
+            /* @__PURE__ */ u2("option", { value: "map", children: "only in map rooms" }),
+            /* @__PURE__ */ u2("option", { value: "flat", children: "only in rooms without a map" })
+          ] })
+        ] }),
+        /* @__PURE__ */ u2("div", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: [
+            "While ",
+            them ? "they're" : "you're",
+            "..."
+          ] }),
+          /* @__PURE__ */ u2("div", { class: "states", children: STATES.map((x2) => /* @__PURE__ */ u2("label", { class: "field", children: [
+            /* @__PURE__ */ u2("span", { children: x2.label }),
+            /* @__PURE__ */ u2("select", { disabled: off, value: c3.state[x2.id] === true ? "yes" : c3.state[x2.id] === false ? "no" : "", onChange: (e3) => setState(x2.id, sv(e3)), children: [
+              /* @__PURE__ */ u2("option", { value: "", children: "no matter" }),
+              /* @__PURE__ */ u2("option", { value: "yes", children: them ? "while they are" : "while you are" }),
+              /* @__PURE__ */ u2("option", { value: "no", children: them ? "while they're not" : "while you're not" })
+            ] })
+          ] })) })
+        ] }),
+        /* @__PURE__ */ u2("label", { class: "field", children: [
+          /* @__PURE__ */ u2("span", { children: [
+            them ? "Their" : "Your",
+            " arousal"
+          ] }),
+          /* @__PURE__ */ u2("span", { class: "row", children: [
+            "from ",
+            /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 100, disabled: off, style: "width:5em", value: c3.arMin > 0 ? String(c3.arMin) : "", placeholder: "0", onInput: (e3) => set({ arMin: Math.max(0, Math.min(100, num3(e3, 0))) }) }),
+            "to ",
+            /* @__PURE__ */ u2("input", { type: "number", min: 0, max: 100, disabled: off, style: "width:5em", value: c3.arMax < 100 ? String(c3.arMax) : "", placeholder: "100", onInput: (e3) => set({ arMax: Math.max(0, Math.min(100, num3(e3, 100))) }) }),
+            /* @__PURE__ */ u2("small", { class: "muted", children: "the game's meter, 0 to 100" })
+          ] })
+        ] })
+      ] }),
+      !props.noEnd && /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "Ends" }),
         /* @__PURE__ */ u2("span", { class: "row", children: [
           /* @__PURE__ */ u2("input", { type: "datetime-local", disabled: off, value: local3(c3.until), onInput: (e3) => {
@@ -10023,6 +10277,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           } }),
           /* @__PURE__ */ u2("small", { class: "muted", children: "blank: no end. When it ends, it comes off." })
         ] })
+      ] }),
+      /* @__PURE__ */ u2("p", { class: "muted", children: [
+        "Now: ",
+        /* @__PURE__ */ u2("b", { children: condWords(cleanCond(c3), them) })
       ] })
     ] });
   }
@@ -10050,10 +10308,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       /* @__PURE__ */ u2("p", { class: "muted", children: [
         "Every rule follows this, unless it's given its own. Now: ",
-        /* @__PURE__ */ u2("b", { children: condWords(b2.book) }),
+        /* @__PURE__ */ u2("b", { children: condWords(b2.book, !!b2.mn) }),
         "."
       ] }),
-      /* @__PURE__ */ u2(CondEdit, { c: cur2, on: setC, off }),
+      /* @__PURE__ */ u2(CondEdit, { c: cur2, on: setC, off, them: !!b2.mn }),
       /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2("button", { class: "btn", disabled: off || !c3, onClick: save2, children: "Save" }),
         /* @__PURE__ */ u2("button", { class: "btn", disabled: off, onClick: () => setC(freshCond()), children: "Always" })
@@ -10122,10 +10380,10 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("label", { class: "tick", children: [
           /* @__PURE__ */ u2("input", { type: "checkbox", checked: !own3, disabled: off, onChange: (e3) => put2({ own: !e3.currentTarget.checked, cond }) }),
           " Follow the Rule book (",
-          condWords(b2.book),
+          condWords(b2.book, !!b2.mn),
           ")"
         ] }),
-        own3 && /* @__PURE__ */ u2(CondEdit, { c: cond, off, on: (c3) => put2({ cond: c3 }) })
+        own3 && /* @__PURE__ */ u2(CondEdit, { c: cond, off, them: !!b2.mn, on: (c3) => put2({ cond: c3 }) })
       ] }),
       /* @__PURE__ */ u2("div", { class: "row", children: [
         /* @__PURE__ */ u2("button", { class: "btn", disabled: !draft || off, onClick: save2, children: "Save" }),
@@ -10549,6 +10807,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           " go).",
           c3.hard ? " It needs hardcore: signin' it puts " + (mineSide ? "you" : "them") + " in hardcore for its length, with the writer holdin' a key." : ""
         ] }),
+        !always(c3.cond) && /* @__PURE__ */ u2("p", { children: [
+          "\u23F0 ",
+          "Its rules hold only ",
+          /* @__PURE__ */ u2("b", { children: condWords(c3.cond, !mineSide) }),
+          ".",
+          " ",
+          /* @__PURE__ */ u2("small", { class: "muted", children: "(The rest of the time they're there, but sleepin'. Clauses in words and shifts hold all the time.)" })
+        ] }),
         c3.note && /* @__PURE__ */ u2("p", { class: "say", children: c3.note }),
         c3.st === "ended" && /* @__PURE__ */ u2("p", { class: "muted", children: [
           "Over: ",
@@ -10570,6 +10836,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             k3.k === "rule" && setWords(k3.rule, k3.set) && /* @__PURE__ */ u2("span", { children: [
               /* @__PURE__ */ u2("br", {}),
               /* @__PURE__ */ u2("small", { children: setWords(k3.rule, k3.set) })
+            ] }),
+            k3.k === "rule" && !always(k3.cond) && /* @__PURE__ */ u2("span", { children: [
+              /* @__PURE__ */ u2("br", {}),
+              /* @__PURE__ */ u2("small", { children: [
+                "\u23F0 ",
+                "This one holds only ",
+                condWords(k3.cond, !mineSide)
+              ] })
             ] }),
             mineSide && c3.st !== "ended" && waitNote(c3, k3) && /* @__PURE__ */ u2("span", { children: [
               /* @__PURE__ */ u2("br", {}),
@@ -10704,6 +10978,18 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       ] }),
       /* @__PURE__ */ u2("div", { class: "card", children: [
         /* @__PURE__ */ u2("h2", { children: [
+          "\u23F0 ",
+          "When its rules hold"
+        ] }),
+        /* @__PURE__ */ u2("p", { class: "muted", children: [
+          "Always, unless you say. Pick rooms, people, times and days, or their state (bound, gagged, kneelin', in a trance, denied...), and its rules only bite then: the rest of the time they sleep. A rule clause can have its own instead (on the clause). It needs their Deed at ",
+          WHEN_FROM,
+          " or newer."
+        ] }),
+        /* @__PURE__ */ u2(CondEdit, { c: c3.cond, off: false, noEnd: true, them: true, on: (x2) => put2({ cond: x2 }) })
+      ] }),
+      /* @__PURE__ */ u2("div", { class: "card", children: [
+        /* @__PURE__ */ u2("h2", { children: [
           "The clauses ",
           /* @__PURE__ */ u2("span", { class: "muted", children: [
             c3.clauses.length,
@@ -10780,6 +11066,16 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
             room2.map((m3) => /* @__PURE__ */ u2("option", { value: String(m3), children: who(m3) }))
           ] })
         ] }) : /* @__PURE__ */ u2("p", { class: "muted", children: "Nobody in the room runs the Deed just now." }),
+        hasWhen(c3) && /* @__PURE__ */ u2("p", { class: "muted", children: [
+          "\u23F0 ",
+          "It has a ",
+          "\u201C",
+          "when",
+          "\u201D",
+          ", so it goes only to a Deed at ",
+          WHEN_FROM,
+          " or newer (an older one would hold its rules all the time)."
+        ] }),
         /* @__PURE__ */ u2("button", { class: "btn", disabled: !to || !c3.clauses.length, onClick: () => {
           const w3 = offer(c3.id, to);
           setMsg(w3 || "Offered: they read it, and sign it or turn it down.");
@@ -10810,6 +11106,15 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("small", { class: "muted", children: d3.about }),
         d3.settings.map((s3) => /* @__PURE__ */ u2(Field, { s: s3, v: s3.id in k3.set ? k3.set[s3.id] : s3.def, off: false, on: (v3) => put2({ set: { ...k3.set, [s3.id]: v3 } }) }))
       ] }),
+      k3.k === "rule" && /* @__PURE__ */ u2("label", { class: "tick", children: [
+        /* @__PURE__ */ u2("input", { type: "checkbox", checked: !!k3.cond, onChange: (e3) => put2({ cond: ticked5(e3) ? { ...always(c3.cond) ? freshCond() : c3.cond } : void 0 }) }),
+        " This rule has its own ",
+        "\u201C",
+        "when",
+        "\u201D",
+        " (instead of the Deed's)"
+      ] }),
+      k3.k === "rule" && k3.cond && /* @__PURE__ */ u2(CondEdit, { c: k3.cond, off: false, noEnd: true, them: true, on: (x2) => put2({ cond: x2 }) }),
       k3.k === "text" && /* @__PURE__ */ u2("label", { class: "field", children: [
         /* @__PURE__ */ u2("span", { children: "The clause" }),
         /* @__PURE__ */ u2("input", { value: k3.text, maxLength: 300, onInput: (e3) => put2({ text: val4(e3) }) })
@@ -13373,7 +13678,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
   }
   function Pad(props) {
     const { mn, may: can, line, setLine, deny } = props, off = !here(mn);
-    const [count3, setCount] = d2(5), [level, setLevel] = d2(50), [room2, setRoom] = d2(""), [make, setMake] = d2(true), [mins5, setMins] = d2(15), [emo, setEmo] = d2("hearts");
+    const [count3, setCount] = d2(5), [level2, setLevel] = d2(50), [room2, setRoom] = d2(""), [make, setMake] = d2(true), [mins5, setMins] = d2(15), [emo, setEmo] = d2("hearts");
     const [dmins, setDmins] = d2(0), [druin, setDruin] = d2(false);
     const flip = (id, text, n3) => {
       sendOrder(mn, id, text, n3);
@@ -13466,9 +13771,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
           B5("calm", "Calm down")
         ] }),
         can("arousal") && /* @__PURE__ */ u2("div", { class: "row", children: [
-          /* @__PURE__ */ u2("input", { type: "range", min: 0, max: 100, step: 5, "aria-label": "Their arousal", value: level, onInput: (e3) => setLevel(parseInt(e3.currentTarget.value, 10)) }),
-          /* @__PURE__ */ u2("span", { class: "num", children: level }),
-          B5("arousal", "Set it", "", level)
+          /* @__PURE__ */ u2("input", { type: "range", min: 0, max: 100, step: 5, "aria-label": "Their arousal", value: level2, onInput: (e3) => setLevel(parseInt(e3.currentTarget.value, 10)) }),
+          /* @__PURE__ */ u2("span", { class: "num", children: level2 }),
+          B5("arousal", "Set it", "", level2)
         ] })
       ] }),
       can("goto") && /* @__PURE__ */ u2("details", { class: "pad", children: [
@@ -13863,7 +14168,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     const mn = props.mn, T4 = theirBrand(mn), S7 = brandSaid(), [words2, setWords2] = d2(""), [slots, setSlots] = d2([]), [why, setWhy] = d2("");
     const ok = here(mn) && !!props.ver;
     const C4 = roomChar(mn);
-    const worn2 = [...new Set((C4 && Array.isArray(C4.Appearance) ? C4.Appearance : []).map((a3) => a3 && a3.Asset && a3.Asset.Group && a3.Asset.Group.Name).filter((g2) => !!g2 && /^Item/.test(g2)))];
+    const worn3 = [...new Set((C4 && Array.isArray(C4.Appearance) ? C4.Appearance : []).map((a3) => a3 && a3.Asset && a3.Asset.Group && a3.Asset.Group.Name).filter((g2) => !!g2 && /^Item/.test(g2)))];
     const mine3 = brandsGiven().find((g2) => g2.to === mn);
     return /* @__PURE__ */ u2("div", { class: "card", children: [
       /* @__PURE__ */ u2("h2", { children: "\u{1F525} Brand" }),
@@ -13895,8 +14200,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
         /* @__PURE__ */ u2("summary", { children: "Offer them your brand" }),
         /* @__PURE__ */ u2("p", { class: "muted", children: "They take it, a witness seals it. While they're in hardcore with your key." }),
         /* @__PURE__ */ u2("input", { type: "text", maxLength: 100, placeholder: "Its words, like: Property of B&B Farm", value: words2, onInput: (e3) => setWords2(e3.currentTarget.value) }),
-        worn2.length > 0 && /* @__PURE__ */ u2("p", { class: "muted", children: "Weld on (it stays on them):" }),
-        /* @__PURE__ */ u2("div", { class: "row", children: worn2.map((g2) => /* @__PURE__ */ u2("label", { children: [
+        worn3.length > 0 && /* @__PURE__ */ u2("p", { class: "muted", children: "Weld on (it stays on them):" }),
+        /* @__PURE__ */ u2("div", { class: "row", children: worn3.map((g2) => /* @__PURE__ */ u2("label", { children: [
           /* @__PURE__ */ u2("input", { type: "checkbox", checked: slots.includes(g2), onChange: (e3) => setSlots(e3.currentTarget.checked ? [...slots, g2] : slots.filter((x2) => x2 !== g2)) }),
           " ",
           slotName(g2)
@@ -14523,6 +14828,12 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
 
   // deed/src/ui/changelog.tsx
   var LOG = [
+    { v: "0.35", what: [
+      "More ways to say when a rule holds. On top of rooms, people and the time of day: certain days of the week, only while you're alone (or with so many others there), in the farm's room or anywhere but, in map rooms, while your arousal is so high, and while you're bound, gagged, blindfolded, kneelin', collared, leashed, naked, in chastity, in a trance, denied, or on a shift (or while you aren't).",
+      "All of them, or any one of them: the new \u201CIt holds\u201D box picks which.",
+      "A Deed can carry its own \u201Cwhen\u201D now, for all its rules, and any rule clause can have one of its own. You read it before you sign. The farm's contracts can have one too, set by staff when they offer it.",
+      "A Deed with a \u201Cwhen\u201D only goes to somebody whose Deed is this new, so an older one never holds those rules all the time by mistake."
+    ] },
     { v: "0.34", what: [
       "The denial switch. Whoever may give \u201CDenial on\u201D and \u201CDenial off\u201D (your keyholders, to start with) flips it from their Deed's page for you (Orders, Arousal): for so long or till they switch it off, held on the edge or every one ruined. Whispered too: !deny, !deny 2h, !deny ruin 30m, !undeny. Their \u201CMake them come\u201D still works, one at a time.",
       "The farm's conditioning can switch it on for a while: an hour after a Deep session, three after No human left, a little while when a trigger with deny in it lands. Only for farm stock, four hours at most, and it never cuts a longer one short. Untick it on your Orders page if you'd rather it didn't.",
@@ -15687,14 +15998,14 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     }
     return out;
   }
-  function itemWhy(c3, item, worn2) {
+  function itemWhy(c3, item, worn3) {
     const self = isMe(c3);
     if (on("items.tie", self)) {
       if (self) return "Your Rule book: no tyin' yourself up.";
       const domMe = typeof W.ReputationCharacterGet === "function" ? W.ReputationCharacterGet(W.Player, "Dominant") : 0, domThem = typeof W.ReputationCharacterGet === "function" ? W.ReputationCharacterGet(c3, "Dominant") : 0;
       if (!setting("items.tie", "dom") || domMe < domThem) return "Your Rule book: no tyin' them up.";
     }
-    if (on("items.free", self) && setting("items.free", "swap") && worn2 && item && worn2.Asset && item.Asset && (worn2.Asset.Name !== item.Asset.Name || worn2.Craft !== item.Craft)) return "Your Rule book: no swappin' it.";
+    if (on("items.free", self) && setting("items.free", "swap") && worn3 && item && worn3.Asset && item.Asset && (worn3.Asset.Name !== item.Asset.Name || worn3.Craft !== item.Craft)) return "Your Rule book: no swappin' it.";
     return null;
   }
   function initItems(mod2) {
@@ -15719,7 +16030,7 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       try {
         const m3 = W.DialogMenuMapping && W.DialogMenuMapping.items;
         if (!m3 || !m3.clickStatusCallbacks) return false;
-        m3.clickStatusCallbacks.FarmhandDeed = (c3, item, worn2) => itemWhy(c3, item, worn2);
+        m3.clickStatusCallbacks.FarmhandDeed = (c3, item, worn3) => itemWhy(c3, item, worn3);
         return true;
       } catch (e3) {
         return false;
@@ -16164,22 +16475,22 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       return next2(args);
     });
     p3("ChatRoomListUpdate", 6, (args, next2) => {
-      const [list3, adding, mn] = args, pl = P2();
-      if (pl && list3 && list3 === pl.FriendList && holds("social.friends") && setting("social.friends", adding ? "add" : "drop")) {
+      const [list3, adding, mn] = args, pl2 = P2();
+      if (pl2 && list3 && list3 === pl2.FriendList && holds("social.friends") && setting("social.friends", adding ? "add" : "drop")) {
         if (enforced("social.friends")) {
           breach("social.friends", adding ? "Your Rule book: no addin' friends." : "Your Rule book: no takin' friends off.", true);
           return;
         }
         breach("social.friends", adding ? "added a friend" : "took a friend off", false);
       }
-      if (pl && adding && isMember(mn) && (list3 === pl.BlackList || list3 === pl.GhostList) && holds("social.blacklist") && atLeast(mn, setting("social.blacklist", "rank"))) {
+      if (pl2 && adding && isMember(mn) && (list3 === pl2.BlackList || list3 === pl2.GhostList) && holds("social.blacklist") && atLeast(mn, setting("social.blacklist", "rank"))) {
         if (enforced("social.blacklist")) {
           breach("social.blacklist", "Your Rule book: " + nameOf(mn) + " can't go on your blacklist.", true);
           return;
         }
         breach("social.blacklist", "blacklisted " + nameOf(mn), false);
       }
-      if (pl && adding && isMember(mn) && list3 === pl.WhiteList && holds("social.whitelist") && !atLeast(mn, setting("social.whitelist", "rank"))) {
+      if (pl2 && adding && isMember(mn) && list3 === pl2.WhiteList && holds("social.whitelist") && !atLeast(mn, setting("social.whitelist", "rank"))) {
         if (enforced("social.whitelist")) {
           breach("social.whitelist", "Your Rule book: " + nameOf(mn) + " can't go on your whitelist.", true);
           return;
@@ -16191,8 +16502,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     p3("FriendListLoadFriendList", 1, (args, next2) => {
       const r3 = next2(args);
       try {
-        const pl = P2();
-        if (holds("social.unseen") && pl && typeof pl.GetBlindLevel === "function" && pl.GetBlindLevel() >= 3) {
+        const pl2 = P2();
+        if (holds("social.unseen") && pl2 && typeof pl2.GetBlindLevel === "function" && pl2.GetBlindLevel() >= 3) {
           const keep5 = setting("social.unseen", "members") || [];
           W.document.querySelectorAll(".friend-list-row").forEach((row) => {
             const num3 = row.querySelector(".MemberNumber"), name = row.querySelector(".MemberName");
@@ -16288,8 +16599,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
       return r3;
     });
     p3("PreferenceSubscreenDifficultyConfirm", 5, (args, next2) => {
-      const lvl = W.PreferenceDifficultyLevel, pl = P2();
-      if (holds("social.difficulty") && lvl !== null && lvl !== void 0 && pl && typeof pl.GetDifficulty === "function" && lvl !== pl.GetDifficulty()) {
+      const lvl = W.PreferenceDifficultyLevel, pl2 = P2();
+      if (holds("social.difficulty") && lvl !== null && lvl !== void 0 && pl2 && typeof pl2.GetDifficulty === "function" && lvl !== pl2.GetDifficulty()) {
         if (enforced("social.difficulty")) {
           breach("social.difficulty", "Your Rule book: your difficulty stays as it is.", true);
           return;
@@ -16887,6 +17198,8 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     initQuotas(mod);
     initOrders(mod);
     initDenial(mod);
+    stateHook("denied", denied);
+    stateHook("shift", () => !!onShift());
     initStats();
     initNames(mod);
     setInterval(() => {
@@ -17150,6 +17463,9 @@ a{color:var(--a);text-underline-offset:2px}a:hover{color:var(--t)}
     farmMay,
     setFarmMay,
     cleanDeeds,
+    condMet: met,
+    cleanCond,
+    condWords,
     giveOrder: give,
     setOrder,
     orderList,

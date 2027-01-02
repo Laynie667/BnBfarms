@@ -73,7 +73,7 @@ textarea{font:inherit;color:var(--t);background:var(--well);border:1px solid var
 div.field>span:first-child{font-size:13px;color:var(--m)}div.field .row{gap:2px 14px}
 label.field{display:flex;flex-direction:column;gap:3px;margin:8px 0}label.field>span:first-child{font-size:13px;color:var(--m)}
 div.dose{border-left:3px solid var(--a);padding:2px 0 2px 10px;margin:8px 0}div.dose label.field{margin:6px 0}
-.cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}
+.cond{border-left:3px solid var(--l);padding-left:10px;margin:6px 0}.cond details{margin:6px 0}.cond summary{cursor:pointer}.cond .states{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 12px}.cond .states .field{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;margin:2px 0}.cond .states .field>span:first-child{flex:1}.cond .states select{min-height:30px;padding:3px 6px;max-width:60%}
 .chip.warn{border-color:#c9a35b}
 .say.bad{color:var(--bad)}
 .ledger li{align-items:baseline}

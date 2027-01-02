@@ -5,7 +5,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 | Script | File in `dist/` | Where it runs | Current |
 |---|---|---|---|
-| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.153.0** |
+| Farmhand Bot | `farmhand-bot.user.js` | the bot's PC (account 260239) | **0.154.0** |
 | Glory stalls | `farmhand-glory-stalls.user.js` | the bot's PC | **1.12.0** |
 | Breeding | `farmhand-breeding.user.js` | the bot's PC | **1.5.1** |
 | Conditioning | `farmhand-conditioning.user.js` | the bot's PC | **2.27.0** |
@@ -13,9 +13,9 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 | Map tools, Work | `farmhand-<name>.user.js` | the bot's PC | **1.0.5** |
 | Dairy | `farmhand-dairy.user.js` | the bot's PC | **1.4.0** |
 | Shows | `farmhand-shows.user.js` | the bot's PC | **1.1.2** |
-| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.138.5** |
+| Farmhand Companion | `farmhand-companion.user.js` | each player, and the bot's own tab | **0.139.0** |
 | The Farmhand's Dispensary | `farmhand-dispensary.user.js` | any player who wants doses from crafted items, on the farm or off it | **0.42.2** |
-| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.34.0** |
+| The Farmhand's Deed | `farmhand-deed.user.js` | any player who wants the farm's rules and contracts (or one click in the Companion's 🧩 Add-ons) | **0.35.0** |
 | Farm Watcher (diagnostics) | `farm-watcher.user.js` | whoever is recording | **1.0.5** |
 | The studio, as a pack | `studio/manifest.json` | anyone who turns it on in the BC Client (outfit studio, map studio, trance editor, fenced, on their own computer) | **1.0.1** |
 
@@ -27,6 +27,7 @@ In Tampermonkey's dashboard, compare each script's version with this list. Anyth
 
 ## Latest changes (newest first)
 
+- **Bot 0.154.0 + Companion 0.139.0 + Deed 0.35.0: The Deed's when, grown up. A rule (or the whole Rule book) can hold on certain days, only while you're alone or with so many others there, in the farm's room or anywhere but, in map rooms, while your arousal is so high, and while you're bound, gagged, blindfolded, kneeling, collared, leashed, naked, in chastity, in a trance (LSCG, read only), denied or on a shift (or while you aren't); all of these or any one of them. Deeds carry a when for all their rules, and each rule clause can have its own; the signer reads it before signing, and a Deed with a when only goes to a Deed 0.35.0 or newer. The farm's contracts take one too: ?contract offer/show ... when days=weekends gagged=yes alone=yes farm=out arousal=60+ any=yes only=pet.speech (the old words still work), and the staff Contracts page has its When the rules apply box back, building the Deed's kind. Renewals keep the same when**
 - **Bot 0.153.0 + Companion 0.138.5 + Deed 0.34.0 + Conditioning 2.27.0: Deed 0.34.0 + Bot 0.153.0 + Conditioning 2.27.0 + Companion: the denial switch. Keyholders flip it on and off from a Deed page (Orders, Arousal) or by whisper (!deny, !deny 2h, !deny ruin 30m, !undeny), for a time or till switched off, edged or ruined; their Make them come still works; the safeword switches it off. The farm's conditioning switches it on for a while (an hour after a Deep session, three after No human left, a little when a deny trigger lands), for farm stock only, four hours at most, never cutting a longer one short, and each player can untick it. Farm contracts no longer control orgasms: the rule is out of deep and nhl, refused if added, and Deeds already signed let that clause go and put the rule back how it was. The staff Contracts page and the Dashboard no longer talk about BC+ (the BC+-only conditions box is gone)**
 - **Companion 0.138.4: the visor's peek window shows the film again for films on hosts that turn away other sites' pages (Bunny's): the little window's film plays in a frame that doesn't say where it's from, the way the wearer's does**
 - **Studio 1.0.1: the studio pack's files listed with plain line ends, the way GitHub serves them, so the BC Client takes the pack (1.0.0 was turned down as not matching its list)**

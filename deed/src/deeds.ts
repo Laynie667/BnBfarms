@@ -27,14 +27,15 @@ import { now } from "./clock";
 import { add } from "./ledger";
 import { note, oneLine } from "./text";
 import { sendTo, beep, type Msg } from "./wire";
-import { runsDeed, sweepPeers, hereSince, ping, askedAt } from "./peers";
+import { runsDeed, sweepPeers, hereSince, ping, askedAt, deedVer } from "./peers";
 import { rankOf } from "./ladder";
 import { may } from "./perms";
 import { hardOn, keyholders, isKey, lock, addKey, unlock, wards } from "./ring";
 import { defOf, limitOf, whenDealLive, heldByDeal, cleanSettings, DEAL_ID, memo, remember, mergeFrom, MERGE } from "./rules/engine";
-import { diceSigns } from "./dice";
+import { diceSigns, verAtLeast } from "./dice";
 import { putPun, dropDealPuns, onClauseBroken, summary as punSummary, punOf, type PunMake, PUN_WHY, type PunWhy } from "./rules/punish";
-import { cleanPunCfg, freshCond, type RuleState } from "./rules/types";
+import { cleanPunCfg, type RuleState, type Cond } from "./rules/types";
+import { cleanCond, condWords } from "./rules/cond";
 import { cleanSrc } from "./rules/outfit";
 import { bindPlan, dropBound, whenBound, planSetWords, boundCount, type PlanSet } from "./shifts";
 import { onlyTheirs } from "./private";
@@ -44,15 +45,19 @@ export type EndBy = "either" | "writer" | "keys" | "farm";
 export const END_WORDS: Record<EndBy, string> = { either: "either of you", writer: "the writer only", keys: "the writer or your keyholders", farm: "the farm (its proprietors)" };
 export type DealSt = "draft" | "offered" | "signed" | "ended" | "declined";
 export interface Clause { k: "rule" | "text" | "shift"; rule: string; set: Record<string, unknown>; text: string; pi: number[]; n: number; win: number; again: "restart" | "stack" | "ignore"; climb?: boolean;
-  sp?: PlanSet; }   // (a shift clause: the shift it holds you to, Dec 25)
+  sp?: PlanSet;     // (a shift clause: the shift it holds you to, Dec 25)
+  cond?: Cond; }    // (a rule clause's own "when", in place of the Deed's: Jan 2, 2027)
 export interface Deal {
   id: string; title: string; note: string; writer: number; signer: number;
   clauses: Clause[]; puns: PunMake[];
   mins: number; end: EndBy; hard: boolean;
+  cond: Cond;       // when its rules hold (Jan 2, 2027, Laynie: "set variables of when rules apply or dont"): always, by default
   st: DealSt; at: number; signedAt: number; until: number; endedAt: number; how: string; seen: number; told: boolean;
   pmap: string[]; was: Record<string, unknown>;
 }
 export const MAX_CLAUSES = 20, MAX_PUNS = 6, MAX_LIVE = 10, MAX_OFFERS = 5, MAX_MINS = 30 * 1440, FREE_DAYS = 30;
+// a Deed with a "when" goes only to a Deed that can hold one (an older one would hold its rules all the time)
+export const WHEN_FROM = "0.35.0";
 const DAY = 86400000, SEAL = "FarmhandDeedSeal";
 
 // ── checkin' one ──
@@ -84,7 +89,7 @@ function cleanClause(raw: unknown, nPuns: number): Clause | null {
   const pi = Array.isArray(x.pi) ? [...new Set(x.pi.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < nPuns))].slice(0, MAX_PUNS) : [];
   const c: Clause = { k: x.k === "rule" ? "rule" : x.k === "shift" ? "shift" : "text", rule: "", set: {}, text: "", pi, n: pc.n, win: pc.win, again: pc.again };
   if (x.climb === true && pi.length > 1) c.climb = true;   // (broken again within a week: the next of its punishments, in order)
-  if (c.k === "rule") { const r = str(x.rule, 40); if (!defOf(r)) return null; c.rule = r; c.set = cleanSettings(r, x.set); }
+  if (c.k === "rule") { const r = str(x.rule, 40); if (!defOf(r)) return null; c.rule = r; c.set = cleanSettings(r, x.set); if (x.cond && typeof x.cond === "object") c.cond = bareCond(cleanCond(x.cond)); }
   else if (c.k === "shift") { c.sp = cleanSp(x.sp); const w = planSetWords(c.sp); if (!w.ok) return null; c.text = w.words; }
   else { c.text = str(x.text, 300); if (!c.text) return null; }
   return c;
@@ -98,6 +103,12 @@ function cleanSp(v: unknown): PlanSet {
     from: n("from", 0, 1439, 540), to: n("to", 1, 1440, 600), mins: n("mins", 15, 720, 60), hours: n("hours", 1, 60, 5), auto: x.auto !== false, pauses: n("pauses", 0, 5, 3),
     early: x.early !== false, dress: x.dress !== false };
 }
+// a Deed's "when" has no end date of its own (the Deed's length is that)
+const bareCond = (c: Cond): Cond => ({ ...c, until: 0 });
+export const always = (c: Cond | undefined): boolean => !c || condWords(c) === "always";
+export const hasWhen = (c: Deal): boolean => !always(c.cond) || c.clauses.some((k) => k.k === "rule" && !always(k.cond));
+// when a clause's rule holds: its own "when", else the Deed's
+export const whenOf = (c: Deal, k: Clause): Cond => (k.k === "rule" && k.cond && !always(k.cond) ? k.cond : c.cond);
 const isEnd = (v: unknown): v is EndBy => v === "either" || v === "writer" || v === "keys" || v === "farm";
 const isSt = (v: unknown): v is DealSt => v === "draft" || v === "offered" || v === "signed" || v === "ended" || v === "declined";
 // (Jan 2, 2027, Laynie: "On the contracts, where it controls their orgasms, id like that part removed, and maybe add denial
@@ -121,7 +132,7 @@ export function cleanDeal(id: string, raw: unknown): Deal | null {
   const T = 4e12;
   return {
     id, title: str(x.title, 60) || "A Deed", note: str(x.note, 1000), writer: isMember(x.writer) ? x.writer : 0, signer: isMember(x.signer) ? x.signer : 0,
-    clauses, puns, mins: int(x.mins, 0, MAX_MINS, 1440), end: isEnd(x.end) ? x.end : "writer", hard: x.hard === true,
+    clauses, puns, mins: int(x.mins, 0, MAX_MINS, 1440), end: isEnd(x.end) ? x.end : "writer", hard: x.hard === true, cond: bareCond(cleanCond(x.cond)),
     st: isSt(x.st) ? x.st : "draft", at: int(x.at, 0, T, 0), signedAt: int(x.signedAt, 0, T, 0), until: int(x.until, 0, T, 0), endedAt: int(x.endedAt, 0, T, 0),
     how: str(x.how, 20), seen: int(x.seen, 0, T, 0), told: x.told !== false,
     pmap: Array.isArray(x.pmap) ? x.pmap.slice(0, MAX_PUNS).map((p) => (typeof p === "string" && /^p[a-z0-9]{1,12}$/.test(p) ? p : "")) : [],
@@ -129,7 +140,7 @@ export function cleanDeal(id: string, raw: unknown): Deal | null {
   };
 }
 // the parts both sides agree on (what's offered, what's kept)
-const terms = (c: Deal): Record<string, unknown> => ({ id: c.id, title: c.title, note: c.note, writer: c.writer, signer: c.signer, clauses: c.clauses, puns: c.puns, mins: c.mins, end: c.end, hard: c.hard });
+const terms = (c: Deal): Record<string, unknown> => ({ id: c.id, title: c.title, note: c.note, writer: c.writer, signer: c.signer, clauses: c.clauses, puns: c.puns, mins: c.mins, end: c.end, hard: c.hard, cond: c.cond });
 
 const mine = (): Record<string, Deal> => st().deeds.mine as Record<string, Deal>;
 const wrote = (): Record<string, Deal> => st().deeds.wrote as Record<string, Deal>;
@@ -263,6 +274,7 @@ export function offer(id: string, to: number): string {
   if (!isMember(to) || to === me()) return "Offer it to somebody else.";
   if (!runsDeed(to)) { if (here(to)) { ping(to, true); return "Checkin' their Deed's there: try again in a few seconds."; } return "They need to be in the room, with the Deed."; }
   if (!c.clauses.length) return "A Deed needs a clause or two first.";
+  if (hasWhen(c) && !verAtLeast(deedVer(to), WHEN_FROM)) return "Their Deed's too old for a “when”: it would hold these rules all the time. They need " + WHEN_FROM + " or newer (or take the “when” off).";
   c.signer = to; c.st = "offered"; c.at = now();
   if (!sendTo(to, "deedOffer", { c: terms(c) })) { c.st = "draft"; return "It didn't send: try again in a moment."; }
   add(me(), "deed", "offered the Deed \u201c" + c.title + "\u201d to " + nameOf(to), true);
@@ -313,7 +325,7 @@ function applyRule(c: Deal, k: Clause, fresh: boolean): void {
   const d = defOf(k.rule);
   if (!d) return;
   if (fresh) c.was[k.rule] = st().rules[k.rule] ? JSON.parse(JSON.stringify(st().rules[k.rule])) : null;
-  st().rules[k.rule] = { on: true, enforce: d.canEnforce, log: d.canLog, set: cleanSettings(k.rule, k.set), own: true, cond: freshCond(), by: c.writer, at: now(),
+  st().rules[k.rule] = { on: true, enforce: d.canEnforce, log: d.canLog, set: cleanSettings(k.rule, k.set), own: true, cond: JSON.parse(JSON.stringify(whenOf(c, k))) as Cond, by: c.writer, at: now(),
     pun: { ids: k.pi.map((i) => c.pmap[i]).filter(Boolean), n: k.n, win: k.win, again: k.again, ...(k.climb ? { climb: true } : {}) }, ct: c.id };
 }
 // FIRST COME, FIRST SERVED (Dec 25, Laynie: "first come, first serve maybe? instead of denying contracts because a

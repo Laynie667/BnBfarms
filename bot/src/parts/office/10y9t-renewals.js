@@ -129,7 +129,9 @@
         R("📜 "+plainName(t)+" isn't here, so it waits: "+(x.renewDeeper ? deeperWords(x) : renewWhat(x)+" again")+" goes out by itself once they're back on the farm. It starts when they sign it.");
         return;
       }
-      const err = offerContract(sender, tpl, t, d.key);
+      // (Jan 2, 2027) the same "when" as before, if it had one (a deeper one's rules differ: an only= might not fit them)
+      const wt = x.whenText && !(x.renewDeeper && /\bonly=/i.test(x.whenText)) ? x.whenText : "";
+      const err = offerContract(sender, tpl, t, d.key, wt);
       if (err){ R(err); return; }
       x.renewOffered = Date.now(); saveLedger(); syncCompanions(); audit(sender, "RENEW_OFFER", t+" "+x.title+(x.renewDeeper ? " deeper "+x.renewDeeper : ""));
       R(x.renewDeeper ? "📜 Offered "+plainName(t)+" the next one down: "+deeperWords(x)+". It starts when they sign it." : "📜 Offered "+plainName(t)+" "+renewWhat(x)+" again. It starts when they sign it.");

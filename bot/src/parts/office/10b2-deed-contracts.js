@@ -53,10 +53,13 @@
   function deedClausesFrom(rules, mn){
     const clauses = [], skip = [];
     let hard = false;
-    const add = (rule, set) => clauses.push({ k: "rule", rule, set, text: "", pi: [], n: 1, win: 60, again: "stack" });
+    const src = [];   // (each clause's farm rule, for a when's only=)
+    let from = "";
+    const add = (rule, set) => { clauses.push({ k: "rule", rule, set, text: "", pi: [], n: 1, win: 60, again: "stack" }); src.push(from); };
     const f = farmInfo();
     for (const [id, spec] of Object.entries(rules || {})){
       const s = (spec && spec.settings) || {};
+      from = id;
       switch (id){
         case "pet.speech": add("speech.animal", { animal: deedAnimal(mn), share: (DEED_SHARE[s.mode] || DEED_SHARE.Sprinkle)[s.intensity] || 35 }); break;
         case "pet.hearing": add("senses.animal", { how: s.strength === "Heavy" ? "4" : "2", words: Array.isArray(s.words) ? s.words.slice(0, 40) : [] }); break;
@@ -82,7 +85,7 @@
         default: skip.push(id);
       }
     }
-    return { clauses, hard, skip };
+    return { clauses, hard, skip, src };
   }
   // the farm's punishments, by depth (Laynie, Dec 25: "those punishment levels work"). Fun: none, it stays light. Deep:
   // a missed greetin' is ten lines, and "Kneel when staff come in" (marked broken by staff, ?contract broke) is fifteen
@@ -108,21 +111,104 @@
     clauses.push(Object.assign({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE }, ladder(["kneel", "muzzle", "stocks"])));
     return puns;
   }
-  // the farm's contract, as a Deed (null: it can't be one)
-  function deedDealFrom(c, mn, mins, depth){
+  // WHEN ITS RULES HOLD (Jan 2, 2027, Laynie: "i love the idea of being able to set variables of when rules apply or dont,
+  // when certain conditions are met, certain people are there, for certain rooms, etc."): the Deed's own conditions (0.35+),
+  // typed as pairs after "when" (the old BC+ words still work):
+  //   room=public|private · names=barn,farm · notnames=… · with=<member numbers> · without=… · role=owner|key|lover|mistress|white|friend
+  //   (somebody that close or closer is there) · norole=… · time=20:00-06:00 · days=mon,fri|weekdays|weekends · alone=yes|no
+  //   · people=2-6 (or 3+: how many others are there) · farm=in|out (the farm's room, where the bot is) · map=yes|no
+  //   · arousal=50-100 (or 60+) · bound|legs|gagged|blind|deaf|kneeling|collared|leashed|naked|chaste|tranced|denied|shift=yes|no
+  //   · any=yes (any one of these is enough, not all) · only=pet.speech,pet.hearing (just those rules get the when)
+  const DEED_WHEN_VER = "0.35.0";
+  const WHEN_STATES = { bound: "arms bound", legs: "legs bound", gagged: "gagged", blind: "blindfolded", deaf: "hearin' muffled", kneeling: "kneelin'",
+    collared: "collared", leashed: "leashed", naked: "naked", chaste: "in chastity", tranced: "in a trance", denied: "denied", shift: "on a shift" };
+  const WHEN_ROLES = { bcowner: "owner", owner: "owner", coowner: "key", key: "key", keyholder: "key", lover: "lover", mistress: "mistress", whitelist: "white", white: "white", friend: "friend" };
+  const WHEN_DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const whenClock = (t) => { const m = /^(\d{1,2})(?::(\d\d))?$/.exec(String(t || "").trim()); if (!m) return null; const h = +m[1], mi = +(m[2] || 0); return h < 24 && mi < 60 ? h * 60 + mi : null; };
+  function deedWhenFrom(text){
+    const raw = String(text || "").trim(), errs = [];
+    if (!raw) return { cond: null, only: null, errs, text: "" };
+    const c = { any: false, rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0,
+                days: [], state: {}, arMin: 0, arMax: 100, pMin: 0, pMax: -1, farm: "", map: "" };
+    const yes = (v) => /^(yes|y|on|true|1)$/i.test(v), no = (v) => /^(no|n|off|false|0)$/i.test(v);
+    const range = (v) => { let m = /^(\d+)\s*-\s*(\d+)$/.exec(v); if (m) return [+m[1], +m[2]]; m = /^(\d+)\+?$/.exec(v); return m ? [+m[1], -1] : null; };
+    let only = null, n = 0;
+    for (const [k0, v0] of Object.entries(parsePairs(raw))){
+      const k = k0.toLowerCase(), v = String(v0 == null ? "" : v0).trim();
+      n++;
+      if (k === "room" || k === "rooms"){ if (/^(public|private)$/i.test(v)) c.rooms = v.toLowerCase(); else errs.push("room= public or private"); }
+      else if (k === "names" || k === "notnames"){ const w = v.split(/[,|]/).map((x) => x.trim().toLowerCase().slice(0, 40)).filter(Boolean).slice(0, 10); if (w.length){ c.names = w; c.namesIn = k === "names"; } else errs.push(k+"= needs bits of room names"); }
+      else if (k === "with" || k === "without"){ const m = v.split(/[,|\s]+/).filter((x) => /^\d+$/.test(x)).map(Number).slice(0, 20); if (m.length){ c.members = m; c.membersHere = k === "with"; } else errs.push(k+"= needs member numbers"); }
+      else if (k === "role" || k === "norole"){ const r = WHEN_ROLES[v.toLowerCase().replace(/[^a-z]/g, "")]; if (r){ c.who = r; c.whoHere = k === "role"; } else errs.push(k+"= owner, key, lover, mistress, white or friend"); }
+      else if (k === "time"){ const [a, b] = v.split("-"), f = whenClock(a), e = whenClock(b); if (f != null && e != null && f !== e){ c.from = f; c.to = e; } else errs.push("time= like 20:00-06:00"); }
+      else if (k === "days" || k === "day"){
+        const l = v.toLowerCase(), d = l === "weekdays" ? [1, 2, 3, 4, 5] : l === "weekends" ? [0, 6] : l.split(/[,|\s]+/).filter(Boolean).map((x) => WHEN_DAYS.indexOf(x.slice(0, 3)));
+        if (d.length && d.every((x) => x >= 0)) c.days = [...new Set(d)].sort(); else errs.push("days= like mon,wed,fri or weekdays or weekends");
+      }
+      else if (k === "alone"){ if (yes(v)){ c.pMin = 0; c.pMax = 0; } else if (no(v)) c.pMin = Math.max(1, c.pMin); else errs.push("alone= yes or no"); }
+      else if (k === "people" || k === "others"){ const r = range(v); if (r && r[0] <= 50 && (r[1] < 0 || (r[1] >= r[0] && r[1] <= 50))){ c.pMin = r[0]; c.pMax = v === "0" ? 0 : r[1]; } else errs.push(k+"= like 2-6, 3+ or 0 (alone)"); }
+      else if (k === "farm"){ if (/^(in|yes|here)$/i.test(v)) c.farm = "in"; else if (/^(out|no|away)$/i.test(v)) c.farm = "out"; else errs.push("farm= in or out"); }
+      else if (k === "map"){ if (yes(v)) c.map = "map"; else if (no(v)) c.map = "flat"; else errs.push("map= yes or no"); }
+      else if (k === "arousal"){ const r = range(v); if (r && r[0] <= 100 && (r[1] < 0 || (r[1] >= r[0] && r[1] <= 100))){ c.arMin = r[0]; c.arMax = r[1] < 0 ? 100 : r[1]; } else errs.push("arousal= like 50-100 or 60+"); }
+      else if (WHEN_STATES[k]){ if (yes(v)) c.state[k] = true; else if (no(v)) c.state[k] = false; else errs.push(k+"= yes or no"); }
+      else if (k === "any"){ n--; if (yes(v)) c.any = true; else if (!no(v)) errs.push("any= yes or no"); }
+      else if (k === "only"){ n--; only = v.split(/[,|]/).map((x) => x.trim()).filter(Boolean).slice(0, 20); if (!only.length) errs.push("only= needs rules, like pet.speech"); }
+      else errs.push("I don't know "+k+"=");
+    }
+    if (!errs.length && !n) errs.push("that says nothin' about when, sugar: try room=private or time=20:00-06:00");
+    return { cond: errs.length ? null : c, only, errs, text: raw.slice(0, 400) };
+  }
+  const whenHHMM = (m) => String(Math.floor(m / 60)).padStart(2, "0")+":"+String(m % 60).padStart(2, "0");
+  function deedWhenWords(c){
+    if (!c) return "always";
+    const b = [];
+    if (c.rooms !== "any") b.push("in "+c.rooms+" rooms");
+    if (c.names.length) b.push((c.namesIn ? "in rooms named " : "not in rooms named ")+c.names.map((x) => "“"+x+"”").join(" or "));
+    if (c.farm) b.push(c.farm === "in" ? "in the farm's room" : "anywhere but the farm's room");
+    if (c.map) b.push(c.map === "map" ? "in map rooms" : "in rooms without a map");
+    if (c.who) b.push((c.whoHere ? "while " : "while no ")+c.who+" or higher is in the room");
+    if (c.members.length) b.push((c.membersHere ? "while " : "while none of ")+c.members.map((m) => "#"+m).join(", ")+" is there");
+    if (c.pMax === 0) b.push("while nobody else is there");
+    else if (c.pMin > 0 && c.pMax > 0) b.push("while "+c.pMin+" to "+c.pMax+" others are there");
+    else if (c.pMin > 0) b.push("while at least "+c.pMin+" other"+(c.pMin === 1 ? " is" : "s are")+" there");
+    for (const k of Object.keys(WHEN_STATES)) if (typeof c.state[k] === "boolean") b.push((c.state[k] ? "while they're " : "while they're not ")+WHEN_STATES[k]);
+    if (c.arMin > 0 && c.arMax < 100) b.push("while their arousal is "+c.arMin+" to "+c.arMax);
+    else if (c.arMin > 0) b.push("while their arousal is "+c.arMin+" or more");
+    else if (c.arMax < 100) b.push("while their arousal is "+c.arMax+" or less");
+    if (c.from >= 0) b.push("from "+whenHHMM(c.from)+" to "+whenHHMM(c.to));
+    if (c.days.length) b.push("on "+c.days.map((d) => WHEN_DAYS[d].replace(/^./, (x) => x.toUpperCase())).join(", "));
+    return !b.length ? "always" : c.any && b.length > 1 ? "any of: "+b.join("; or ") : b.join(", ");
+  }
+  const whenSays = (w) => (w && w.cond ? deedWhenWords(w.cond)+(w.only ? " (just for "+w.only.join(", ")+")" : "") : "");
+  // the farm's contract, as a Deed (null: it can't be one; { err }: it can't take its when)
+  function deedDealFrom(c, mn, mins, depth, when){
     const t = deedClausesFrom(c.rules, mn);
     if (t.skip.length || !t.clauses.length) return null;
     const puns = farmPunish(depth, mn, t.clauses);
     if (t.clauses.length > 20) return null;
-    return { id: newDealId(), title: String(c.title || "B&B Farm contract").slice(0, 60), note: String(c.terms || "").slice(0, 1000),
+    const deal = { id: newDealId(), title: String(c.title || "B&B Farm contract").slice(0, 60), note: String(c.terms || "").slice(0, 1000),
              writer: CFG.BOT_MEMBER, signer: mn, clauses: t.clauses, puns, mins: Math.max(0, Math.min(43200, mins | 0)),
              end: c.policy === "either" ? "either" : "farm", hard: t.hard };
+    if (when && when.cond){
+      const copy = () => JSON.parse(JSON.stringify(when.cond));
+      if (when.only){
+        const hit = deal.clauses.filter((k, i) => k.k === "rule" && (when.only.includes(k.rule) || when.only.includes(t.src[i])));
+        if (!hit.length) return { err: "only= matched none of this contract's rules, sugar. It has: "+[...new Set(t.src.filter(Boolean))].join(", ") };
+        for (const k of hit) k.cond = copy();
+      } else deal.cond = copy();
+    }
+    return deal;
   }
   // offerContract's Deed road: "" sent, a reason it can't go, or null for BC+ instead
   function offerDeedContract(sender, tpl, tplName, t, d, c, when){
-    if (!deedContractsOn() || !deedRunsNow(t) || (when && when.conditions)) return null;
-    const deal = deedDealFrom(c, t, d.min, tpl.base || "");
-    if (!deal) return null;
+    const hasWhen = !!(when && when.cond);
+    if (!deedContractsOn() || !deedRunsNow(t))
+      return hasWhen ? plainName(t)+" needs The Farmhand's Deed ("+DEED_WHEN_VER+" or newer) for a contract with a when, sugar. Offer it without the when, or once they've got it." : null;
+    if (hasWhen && !verAtLeast(deedNowMap()[t].ver, DEED_WHEN_VER))
+      return plainName(t)+"'s Deed is too old to hold a when (it'd hold the rules all the time): they need "+DEED_WHEN_VER+" or newer. Offer it without the when, or once they've updated.";
+    const deal = deedDealFrom(c, t, d.min, tpl.base || "", when);
+    if (!deal) return hasWhen ? "That contract can't be a Deed, so it can't take a when, sugar." : null;
+    if (deal.err) return deal.err;
     contractsLedger();
     if (L.contracts.filter(x => x.mn === t && x.status === "signed" && (!x.until || x.until > Date.now())).length >= BCPLUS.LIMITS.MAX_ACTIVE)
       return plainName(t)+" already holds "+BCPLUS.LIMITS.MAX_ACTIVE+" farm contracts, sugar.";
@@ -131,7 +217,7 @@
     for (const old of L.contracts.filter(x => x.mn === t && x.status === "offered" && x.tpl === String(tplName).toLowerCase())) withdrawOne(sender, old, true);
     enqueue(makeMsg("deedOffer", { c: deal }, t));
     const entry = { mn: t, by: sender, tpl: String(tplName).toLowerCase(), title: deal.title, depth: tpl.base || "custom",
-                    durationMin: d.min, policy: c.policy, rules: Object.keys(c.rules), status: "offered", at: Date.now(), when: "",
+                    durationMin: d.min, policy: c.policy, rules: Object.keys(c.rules), status: "offered", at: Date.now(), when: whenSays(when), whenText: hasWhen ? when.text : "",
                     nick: String((c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname) || "").slice(0, 40),
                     deed: deal.id, deal };
     const prepared = trackedContract(t, null, ["prepared"]);

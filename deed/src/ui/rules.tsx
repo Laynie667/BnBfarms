@@ -7,9 +7,9 @@ import { useState } from "preact/hooks";
 import { W, me, nameOf, who, isMember, here } from "../game";
 import { codeOf, putCode, putWords, sendCode, codeAnswer, CODE_HEAD } from "../rulescode";
 import { hardOn } from "../ring";
-import { GROUPS, freshCond, freshPun, type RuleDef, type RuleState, type SetDef, type Cond, type Limit } from "../rules/types";
+import { GROUPS, freshCond, freshPun, type RuleDef, type RuleState, type SetDef, type Cond, type Limit, type StateKey } from "../rules/types";
 import { allDefs, defOf, state, limitOf, bookCond, holds, setRule, setBookCond, setLimit, canRule, RULE_WHY, theirRules, askRules, askRuleSet, askBookSet, ruleStatus, type RulePatch } from "../rules/engine";
-import { condWords } from "../rules/cond";
+import { condWords, cleanCond, STATES, DAY_NAMES } from "../rules/cond";
 import { may } from "../perms";
 import { st } from "../store";
 import { RANK_WORDS } from "../ladder";
@@ -47,7 +47,7 @@ export function RuleBookScreen(props: { mn?: number }) {
     <div>
       <div class="card">
         <h2>📏 {b.mn ? nameOf(mn) + "'s Rule book" : "Your Rule book"}</h2>
-        <p class="muted">{on ? on + " rule" + (on === 1 ? "" : "s") + " on." : "No rules on."} The Rule book holds <b>{condWords(b.book)}</b>, unless a rule has its own "when".
+        <p class="muted">{on ? on + " rule" + (on === 1 ? "" : "s") + " on." : "No rules on."} The Rule book holds <b>{condWords(b.book, !!b.mn)}</b>, unless a rule has its own "when".
           {" "}Your safeword is never the Rule book's to take: outside hardcore it lifts every rule, and in hardcore the ones that keep you from talkin'. Your owner, keyholders and the farm can always be reached.</p>
         <div class="row">
           <button class="btn" onClick={() => go({ id: "rulewhen", title: "When the Rule book holds", arg: mn || undefined })}>When it holds</button>
@@ -152,29 +152,57 @@ export function Field(props: { s: SetDef; v: unknown; on: (v: unknown) => void; 
 const hhmm = (m: number): string => (m < 0 ? "" : String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
 const mins = (t: string): number => { const m = /^(\d\d):(\d\d)$/.exec(t); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
 const local = (t: number): string => { if (!t) return ""; const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
-export function CondEdit(props: { c: Cond; on: (c: Cond) => void; off: boolean }) {
-  const { c, on, off } = props, set = (p: Partial<Cond>): void => on({ ...c, ...p });
+export function CondEdit(props: { c: Cond; on: (c: Cond) => void; off: boolean; noEnd?: boolean; them?: boolean }) {
+  const { c, on, off, them } = props, set = (p: Partial<Cond>): void => on({ ...c, ...p });
+  const sv = (e: Event): string => (e.currentTarget as HTMLSelectElement).value;
+  const num = (e: Event, d: number): number => { const v = (e.currentTarget as HTMLInputElement).value.trim(); return v === "" ? d : Math.round(Number(v)); };
+  const more = c.days.length > 0 || Object.keys(c.state).length > 0 || c.arMin > 0 || c.arMax < 100 || c.pMin > 0 || c.pMax >= 0 || !!c.farm || !!c.map;
+  const setState = (k: StateKey, v: string): void => { const st2 = { ...c.state }; if (v === "yes") st2[k] = true; else if (v === "no") st2[k] = false; else delete st2[k]; set({ state: st2 }); };
   return (
     <div class="cond">
-      <label class="field"><span>Rooms</span><select disabled={off} value={c.rooms} onChange={(e) => set({ rooms: (e.currentTarget as HTMLSelectElement).value as Cond["rooms"] })}>
+      <label class="field"><span>It holds</span><select disabled={off} value={c.any ? "any" : "all"} onChange={(e) => set({ any: sv(e) === "any" })}>
+        <option value="all">when all of these are so</option><option value="any">when any one of these is so</option></select></label>
+      <label class="field"><span>Rooms</span><select disabled={off} value={c.rooms} onChange={(e) => set({ rooms: sv(e) as Cond["rooms"] })}>
         <option value="any">any room</option><option value="public">public rooms only</option><option value="private">private rooms only</option></select></label>
       <label class="field"><span>Room names</span><span class="row">
-        <select disabled={off} value={c.namesIn ? "in" : "out"} onChange={(e) => set({ namesIn: (e.currentTarget as HTMLSelectElement).value === "in" })}><option value="in">only in rooms named</option><option value="out">never in rooms named</option></select>
-        <input disabled={off} value={c.names.join(", ")} placeholder="bits of names, with commas" onInput={(e) => set({ names: (e.currentTarget as HTMLInputElement).value.split(",").map((x) => x.trim().toLowerCase()).filter((x) => x) })} /></span></label>
+        <select disabled={off} value={c.namesIn ? "in" : "out"} onChange={(e) => set({ namesIn: sv(e) === "in" })}><option value="in">only in rooms named</option><option value="out">never in rooms named</option></select>
+        <input disabled={off} value={c.names.join(", ")} placeholder="bits of names, with commas" onChange={(e) => set({ names: (e.currentTarget as HTMLInputElement).value.split(",").map((x) => x.trim().toLowerCase()).filter((x) => x) })} /></span></label>
       <label class="field"><span>Somebody there</span><span class="row">
-        <select disabled={off} value={c.whoHere ? "here" : "gone"} onChange={(e) => set({ whoHere: (e.currentTarget as HTMLSelectElement).value === "here" })}><option value="here">while in the room:</option><option value="gone">while not in the room:</option></select>
-        <select disabled={off} value={c.who} onChange={(e) => set({ who: (e.currentTarget as HTMLSelectElement).value as Cond["who"] })}>
+        <select disabled={off} value={c.whoHere ? "here" : "gone"} onChange={(e) => set({ whoHere: sv(e) === "here" })}><option value="here">while in the room:</option><option value="gone">while not in the room:</option></select>
+        <select disabled={off} value={c.who} onChange={(e) => set({ who: sv(e) as Cond["who"] })}>
           <option value="">(anybody, no matter)</option>{["owner", "key", "lover", "mistress", "white", "friend"].map((r) => <option value={r}>{(RANK_WORDS as Record<string, string>)[r] || r} or higher</option>)}</select></span></label>
       <label class="field"><span>These people</span><span class="row">
-        <select disabled={off} value={c.membersHere ? "here" : "gone"} onChange={(e) => set({ membersHere: (e.currentTarget as HTMLSelectElement).value === "here" })}><option value="here">while one's there</option><option value="gone">while none's there</option></select>
-        <input disabled={off} value={c.members.join(", ")} placeholder="member numbers" onInput={(e) => set({ members: (e.currentTarget as HTMLInputElement).value.split(/[\s,]+/).map(Number).filter(isMember) })} /></span></label>
+        <select disabled={off} value={c.membersHere ? "here" : "gone"} onChange={(e) => set({ membersHere: sv(e) === "here" })}><option value="here">while one's there</option><option value="gone">while none's there</option></select>
+        <input disabled={off} value={c.members.join(", ")} placeholder="member numbers" onChange={(e) => set({ members: (e.currentTarget as HTMLInputElement).value.split(/[\s,]+/).map(Number).filter(isMember) })} /></span></label>
       <label class="field"><span>Time of day</span><span class="row">
         <input type="time" disabled={off} value={hhmm(c.from)} onInput={(e) => { const v = mins((e.currentTarget as HTMLInputElement).value); set({ from: v, to: v < 0 ? -1 : c.to < 0 ? v : c.to }); }} /> to
         <input type="time" disabled={off} value={hhmm(c.to)} onInput={(e) => { const v = mins((e.currentTarget as HTMLInputElement).value); set({ to: v, from: v < 0 ? -1 : c.from < 0 ? v : c.from }); }} />
-        <small class="muted">your clock; blank: any time</small></span></label>
-      <label class="field"><span>Ends</span><span class="row">
+        <small class="muted">{them ? "their" : "your"} clock; blank: any time</small></span></label>
+      <details open={more}>
+        <summary>More: days, how many are there, the farm's room, {them ? "their" : "your"} state, {them ? "their" : "your"} arousal</summary>
+        <div class="field"><span>Days</span><div class="row">{DAY_NAMES.map((n, i) => <label class="tick"><input type="checkbox" disabled={off} checked={c.days.includes(i)}
+          onChange={(e) => set({ days: (e.currentTarget as HTMLInputElement).checked ? [...c.days, i].sort() : c.days.filter((x) => x !== i) })} /> {n}</label>)}
+          <small class="muted">none ticked: every day</small></div></div>
+        <label class="field"><span>How many others are there</span><span class="row">
+          at least <input type="number" min={0} max={50} disabled={off} style="width:5em" value={c.pMin > 0 ? String(c.pMin) : ""} placeholder="0" onInput={(e) => set({ pMin: Math.max(0, num(e, 0)) })} />
+          at most <input type="number" min={0} max={50} disabled={off} style="width:5em" value={c.pMax >= 0 ? String(c.pMax) : ""} placeholder="any" onInput={(e) => set({ pMax: num(e, -1) })} />
+          <small class="muted">at most 0: only while {them ? "they're" : "you're"} alone (the farm's bot doesn't count)</small></span></label>
+        <label class="field"><span>The farm's room</span><select disabled={off} value={c.farm} onChange={(e) => set({ farm: sv(e) as Cond["farm"] })}>
+          <option value="">no matter</option><option value="in">only in the farm's room (its bot is there)</option><option value="out">anywhere but the farm's room</option></select></label>
+        <label class="field"><span>Map rooms</span><select disabled={off} value={c.map} onChange={(e) => set({ map: sv(e) as Cond["map"] })}>
+          <option value="">no matter</option><option value="map">only in map rooms</option><option value="flat">only in rooms without a map</option></select></label>
+        <div class="field"><span>While {them ? "they're" : "you're"}...</span><div class="states">{STATES.map((x) => (
+          <label class="field"><span>{x.label}</span><select disabled={off} value={c.state[x.id] === true ? "yes" : c.state[x.id] === false ? "no" : ""} onChange={(e) => setState(x.id, sv(e))}>
+            <option value="">no matter</option><option value="yes">{them ? "while they are" : "while you are"}</option><option value="no">{them ? "while they're not" : "while you're not"}</option></select></label>))}</div></div>
+        <label class="field"><span>{them ? "Their" : "Your"} arousal</span><span class="row">
+          from <input type="number" min={0} max={100} disabled={off} style="width:5em" value={c.arMin > 0 ? String(c.arMin) : ""} placeholder="0" onInput={(e) => set({ arMin: Math.max(0, Math.min(100, num(e, 0))) })} />
+          to <input type="number" min={0} max={100} disabled={off} style="width:5em" value={c.arMax < 100 ? String(c.arMax) : ""} placeholder="100" onInput={(e) => set({ arMax: Math.max(0, Math.min(100, num(e, 100))) })} />
+          <small class="muted">the game's meter, 0 to 100</small></span></label>
+      </details>
+      {!props.noEnd && <label class="field"><span>Ends</span><span class="row">
         <input type="datetime-local" disabled={off} value={local(c.until)} onInput={(e) => { const t = new Date((e.currentTarget as HTMLInputElement).value).getTime(); set({ until: isFinite(t) && t > 0 ? t : 0 }); }} />
-        <small class="muted">blank: no end. When it ends, it comes off.</small></span></label>
+        <small class="muted">blank: no end. When it ends, it comes off.</small></span></label>}
+      <p class="muted">Now: <b>{condWords(cleanCond(c), them)}</b></p>
     </div>
   );
 }
@@ -190,8 +218,8 @@ export function RuleWhenScreen(props: { mn?: number }) {
   return (
     <div class="card">
       <h2>🕰️ When {b.mn ? nameOf(mn) + "'s" : "your"} Rule book holds</h2>
-      <p class="muted">Every rule follows this, unless it's given its own. Now: <b>{condWords(b.book)}</b>.</p>
-      <CondEdit c={cur} on={setC} off={off} />
+      <p class="muted">Every rule follows this, unless it's given its own. Now: <b>{condWords(b.book, !!b.mn)}</b>.</p>
+      <CondEdit c={cur} on={setC} off={off} them={!!b.mn} />
       <div class="row"><button class="btn" disabled={off || !c} onClick={save}>Save</button><button class="btn" disabled={off} onClick={() => setC(freshCond())}>Always</button></div>
       {msg && <div class={"say" + (bad ? " bad" : "")}>{msg}</div>}
     </div>
@@ -232,8 +260,8 @@ export function RuleScreen(props: { arg: string }) {
       </div>
       <div class="card">
         <h2>🕰️ When it holds</h2>
-        <label class="tick"><input type="checkbox" checked={!own} disabled={off} onChange={(e) => put({ own: !(e.currentTarget as HTMLInputElement).checked, cond: cond })} /> Follow the Rule book ({condWords(b.book)})</label>
-        {own && <CondEdit c={cond} off={off} on={(c) => put({ cond: c })} />}
+        <label class="tick"><input type="checkbox" checked={!own} disabled={off} onChange={(e) => put({ own: !(e.currentTarget as HTMLInputElement).checked, cond: cond })} /> Follow the Rule book ({condWords(b.book, !!b.mn)})</label>
+        {own && <CondEdit c={cond} off={off} them={!!b.mn} on={(c) => put({ cond: c })} />}
       </div>
       <div class="row">
         <button class="btn" disabled={!draft || off} onClick={save}>Save</button>

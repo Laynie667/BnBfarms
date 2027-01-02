@@ -36,14 +36,24 @@ export interface RuleDef {
   talk?: boolean;           // it keeps you from talkin' (OOC, beeps): your safeword lifts it even in hardcore
   status?: () => string;    // a line about how it stands (time kept), shown on its page and to those who may look
 }
-// when a rule holds (BC+'s and BCX's conditions, merged)
+// when a rule holds (BC+'s and BCX's conditions, merged; Jan 2, 2027, Laynie: "set variables of when rules apply or dont,
+// when certain conditions are met, certain people are there, for certain rooms, etc." = days, your state, arousal, how
+// many are there, the farm's room, map rooms, and any-of-these instead of all-of-these)
+export type StateKey = "bound" | "legs" | "gagged" | "blind" | "deaf" | "kneeling" | "collared" | "leashed" | "naked" | "chaste" | "tranced" | "denied" | "shift" | "hard";
 export interface Cond {
+  any: boolean;                             // any one of these is enough (else all of them)
   rooms: "any" | "public" | "private";
   names: string[]; namesIn: boolean;        // room names (a bit of the name): only in them, or never in them
   who: Rank | ""; whoHere: boolean;         // somebody of this place or higher: in the room, or not in it
   members: number[]; membersHere: boolean;  // these people: in the room, or not in it
   from: number; to: number;                 // time of day, minutes after midnight (-1: any time)
   until: number;                            // ends then (server clock; 0: no end), and the rule comes off
+  days: number[];                           // days of the week (0 = Sunday, your clock); none: every day
+  state: Partial<Record<StateKey, boolean>>;  // you: true = while you are, false = while you aren't
+  arMin: number; arMax: number;             // your arousal, 0 to 100 (0 and 100: no matter)
+  pMin: number; pMax: number;               // how many others are in the room (0 and -1: no matter; 0 to 0: alone)
+  farm: "" | "in" | "out";                  // the farm's room (its bot is in it), or anywhere but
+  map: "" | "map" | "flat";                 // a map room, or a plain one
 }
 export interface RuleState {
   on: boolean; enforce: boolean; log: boolean;
@@ -68,4 +78,5 @@ export function cleanPunCfg(raw: unknown): PunCfg {
   return out;
 }
 export type Limit = "open" | "limited" | "never";
-export const freshCond = (): Cond => ({ rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0 });
+export const freshCond = (): Cond => ({ any: false, rooms: "any", names: [], namesIn: true, who: "", whoHere: true, members: [], membersHere: true, from: -1, to: -1, until: 0,
+  days: [], state: {}, arMin: 0, arMax: 100, pMin: 0, pMax: -1, farm: "", map: "" });

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BnB Farm — Farmhand Bot
 // @namespace    bnbfarm
-// @version      0.153.0
+// @version      0.154.0
 // @updateURL    https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @downloadURL  https://raw.githubusercontent.com/Laynie667/BnBfarms/main/dist/farmhand-bot.user.js
 // @homepageURL  https://github.com/Laynie667/BnBfarms#install
@@ -1959,60 +1959,6 @@
     return Object.assign({}, d, { from: data.Sender });
   }
   var ROLE_WORDS = { bcowner: 0, owner: 1, coowner: 1, lover: 2, mistress: 3, whitelist: 4, friend: 5, public: 6 };
-  var hhmm = (t2) => {
-    const m = /^(\d{1,2})(?::(\d\d))?$/.exec(String(t2).trim());
-    if (!m) return null;
-    const h = +m[1], mi = +(m[2] || 0);
-    return h < 24 && mi < 60 ? h * 60 + mi : null;
-  };
-  function conditionsFrom(pairs) {
-    const c = {}, errs = [];
-    let only = null;
-    for (const [k0, v0] of Object.entries(pairs || {})) {
-      const k = k0.toLowerCase(), v = String(v0 == null ? "" : v0).trim();
-      if (k === "room") {
-        if (/^(public|private)$/i.test(v)) c.roomType = v.toLowerCase();
-        else errs.push("room= public or private");
-      } else if (k === "names" || k === "notnames") {
-        const w = v.split(/[,|]/).map((x) => x.trim()).filter(Boolean).join(",");
-        if (w) {
-          c.roomNamesMode = k === "names" ? "in" : "notin";
-          c.roomNames = w.slice(0, 300);
-        } else errs.push(k + "= needs room names");
-      } else if (k === "with" || k === "without") {
-        const m = v.split(/[,|\s]+/).filter((x) => /^\d+$/.test(x));
-        if (m.length) {
-          c.membersMode = k === "with" ? "present" : "absent";
-          c.members = m.join(",").slice(0, 300);
-        } else errs.push(k + "= needs member numbers");
-      } else if (k === "role" || k === "norole") {
-        const r = ROLE_WORDS[v.toLowerCase().replace(/[^a-z]/g, "")];
-        if (r !== void 0) {
-          c.roleMode = k === "role" ? "present" : "absent";
-          c.role = r;
-        } else errs.push(k + "= owner, lover, mistress, whitelist or friend");
-      } else if (k === "time") {
-        const [a, b] = v.split("-"), s = hhmm(a), e = hhmm(b);
-        if (s != null && e != null && s !== e) {
-          c.timeStart = s;
-          c.timeEnd = e;
-        } else errs.push("time= like 20:00-06:00");
-      } else if (k === "only") {
-        only = v.split(/[,|]/).map((x) => x.trim()).filter(Boolean);
-        const bad = only.filter((id) => !RULES.has(id));
-        if (bad.length) errs.push("only= doesn't know " + bad.join(", "));
-      } else errs.push("I don't know " + k + "=");
-    }
-    return { conditions: Object.keys(c).length ? c : null, only, errs };
-  }
-  function applyConditions(rules, conditions, only) {
-    if (!conditions) return rules;
-    for (const [id, spec] of Object.entries(rules)) if (!only || only.includes(id)) {
-      spec.useGlobal = false;
-      spec.conditions = Object.assign({}, conditions);
-    }
-    return rules;
-  }
   var two = (n) => String(n).padStart(2, "0");
   var clock = (m) => two(Math.floor(m / 60)) + ":" + two(m % 60);
   function describeConditions(c) {
@@ -9078,8 +9024,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
   var hintFor = (proto, unit) => String(proto && proto.hint || "").replace(/%u/g, "Unit " + String(unit || "00"));
 
   // bot/src/version.js
-  var VERSION = "0.153.0";
-  var COMPANION_VERSION = "0.138.5";
+  var VERSION = "0.154.0";
+  var COMPANION_VERSION = "0.139.0";
 
   // bot-parts:farmhand-bot-parts
   (function() {
@@ -16861,7 +16807,6 @@ The drones never all make it to the case. %u stays as it is, achin'.
       const perm = (durationFrom(durKey) || {}).key === "perm";
       if (perm) rules["chat.forbidLeaving"] = makeSpec("chat.forbidLeaving", {});
       fillRules(rules, who);
-      if (when && when.conditions) applyConditions(rules, when.conditions, when.only);
       return makeContract({
         title: fillWho(tpl.title, who),
         terms: fillWho(fill(tpl.terms || "", mn), who) + (perm ? " This one is permanent: the door stays shut, and a roam pass only buys you half an hour off the farm. The farm girl walks you out, and whistles you home." : ""),
@@ -16917,19 +16862,17 @@ The drones never all make it to the case. %u stays as it is, achin'.
       return lines.join("\n");
     }
     function contractWhen(text) {
-      const t2 = String(text || "").trim();
-      if (!t2) return { conditions: null, only: null, errs: [] };
-      return conditionsFrom(parsePairs(t2));
+      return deedWhenFrom(text);
     }
     function offerContract(sender, tplName, t2, durText, whenText) {
       const when = contractWhen(whenText);
-      if (when.errs.length) return "I couldn't read when the rules apply, sugar:\n\u2022 " + when.errs.join("\n\u2022 ") + "\nLike: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech";
+      if (when.errs.length) return "I couldn't read when the rules apply, sugar:\n\u2022 " + when.errs.join("\n\u2022 ") + "\nLike: when room=private with=221397 time=20:00-06:00 days=weekends gagged=yes only=pet.speech";
       contractsLedger();
       const tpl = contractTemplate(tplName);
       if (!tpl) return "There's no contract called '" + tplName + "', sugar. ?contract list shows them (fun, deep and nhl are always there).";
       const d = durationFrom(durText);
       if (!d) return "How long, hon? Say 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm (four hours is the shortest).";
-      if (!charFor(t2) && (!rec(t2) || when.conditions)) return plainName(t2) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
+      if (!charFor(t2) && (!rec(t2) || when.cond)) return plainName(t2) + " has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
       const c = buildContract(tpl, t2, d.key, when);
       if (!charFor(t2)) {
         const entry3 = {
@@ -16975,7 +16918,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
         status: "offered",
         at: Date.now(),
         nick: String(c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname || "").slice(0, 40),
-        when: when.conditions ? describeConditions(when.conditions) + (when.only ? " (for " + when.only.join(", ") + ")" : "") : ""
+        when: ""
       };
       const prepared = trackedContract(t2, null, ["prepared"]);
       if (prepared) Object.assign(prepared, entry2);
@@ -17245,10 +17188,16 @@ The drones never all make it to the case. %u stays as it is, achin'.
     function deedClausesFrom(rules, mn) {
       const clauses = [], skip = [];
       let hard = false;
-      const add = (rule, set) => clauses.push({ k: "rule", rule, set, text: "", pi: [], n: 1, win: 60, again: "stack" });
+      const src = [];
+      let from = "";
+      const add = (rule, set) => {
+        clauses.push({ k: "rule", rule, set, text: "", pi: [], n: 1, win: 60, again: "stack" });
+        src.push(from);
+      };
       const f = farmInfo();
       for (const [id, spec] of Object.entries(rules || {})) {
         const s = spec && spec.settings || {};
+        from = id;
         switch (id) {
           case "pet.speech":
             add("speech.animal", { animal: deedAnimal(mn), share: (DEED_SHARE[s.mode] || DEED_SHARE.Sprinkle)[s.intensity] || 35 });
@@ -17304,7 +17253,7 @@ The drones never all make it to the case. %u stays as it is, achin'.
             skip.push(id);
         }
       }
-      return { clauses, hard, skip };
+      return { clauses, hard, skip, src };
     }
     const KNEEL_CLAUSE = "Kneel when staff come in.";
     function farmPunish(depth, mn, clauses) {
@@ -17328,12 +17277,167 @@ The drones never all make it to the case. %u stays as it is, achin'.
       clauses.push(Object.assign({ k: "text", rule: "", set: {}, text: KNEEL_CLAUSE }, ladder(["kneel", "muzzle", "stocks"])));
       return puns;
     }
-    function deedDealFrom(c, mn, mins, depth) {
+    const DEED_WHEN_VER = "0.35.0";
+    const WHEN_STATES = {
+      bound: "arms bound",
+      legs: "legs bound",
+      gagged: "gagged",
+      blind: "blindfolded",
+      deaf: "hearin' muffled",
+      kneeling: "kneelin'",
+      collared: "collared",
+      leashed: "leashed",
+      naked: "naked",
+      chaste: "in chastity",
+      tranced: "in a trance",
+      denied: "denied",
+      shift: "on a shift"
+    };
+    const WHEN_ROLES = { bcowner: "owner", owner: "owner", coowner: "key", key: "key", keyholder: "key", lover: "lover", mistress: "mistress", whitelist: "white", white: "white", friend: "friend" };
+    const WHEN_DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const whenClock = (t2) => {
+      const m = /^(\d{1,2})(?::(\d\d))?$/.exec(String(t2 || "").trim());
+      if (!m) return null;
+      const h = +m[1], mi = +(m[2] || 0);
+      return h < 24 && mi < 60 ? h * 60 + mi : null;
+    };
+    function deedWhenFrom(text) {
+      const raw = String(text || "").trim(), errs = [];
+      if (!raw) return { cond: null, only: null, errs, text: "" };
+      const c = {
+        any: false,
+        rooms: "any",
+        names: [],
+        namesIn: true,
+        who: "",
+        whoHere: true,
+        members: [],
+        membersHere: true,
+        from: -1,
+        to: -1,
+        until: 0,
+        days: [],
+        state: {},
+        arMin: 0,
+        arMax: 100,
+        pMin: 0,
+        pMax: -1,
+        farm: "",
+        map: ""
+      };
+      const yes = (v) => /^(yes|y|on|true|1)$/i.test(v), no = (v) => /^(no|n|off|false|0)$/i.test(v);
+      const range = (v) => {
+        let m = /^(\d+)\s*-\s*(\d+)$/.exec(v);
+        if (m) return [+m[1], +m[2]];
+        m = /^(\d+)\+?$/.exec(v);
+        return m ? [+m[1], -1] : null;
+      };
+      let only = null, n = 0;
+      for (const [k0, v0] of Object.entries(parsePairs(raw))) {
+        const k = k0.toLowerCase(), v = String(v0 == null ? "" : v0).trim();
+        n++;
+        if (k === "room" || k === "rooms") {
+          if (/^(public|private)$/i.test(v)) c.rooms = v.toLowerCase();
+          else errs.push("room= public or private");
+        } else if (k === "names" || k === "notnames") {
+          const w = v.split(/[,|]/).map((x) => x.trim().toLowerCase().slice(0, 40)).filter(Boolean).slice(0, 10);
+          if (w.length) {
+            c.names = w;
+            c.namesIn = k === "names";
+          } else errs.push(k + "= needs bits of room names");
+        } else if (k === "with" || k === "without") {
+          const m = v.split(/[,|\s]+/).filter((x) => /^\d+$/.test(x)).map(Number).slice(0, 20);
+          if (m.length) {
+            c.members = m;
+            c.membersHere = k === "with";
+          } else errs.push(k + "= needs member numbers");
+        } else if (k === "role" || k === "norole") {
+          const r = WHEN_ROLES[v.toLowerCase().replace(/[^a-z]/g, "")];
+          if (r) {
+            c.who = r;
+            c.whoHere = k === "role";
+          } else errs.push(k + "= owner, key, lover, mistress, white or friend");
+        } else if (k === "time") {
+          const [a, b] = v.split("-"), f = whenClock(a), e = whenClock(b);
+          if (f != null && e != null && f !== e) {
+            c.from = f;
+            c.to = e;
+          } else errs.push("time= like 20:00-06:00");
+        } else if (k === "days" || k === "day") {
+          const l = v.toLowerCase(), d = l === "weekdays" ? [1, 2, 3, 4, 5] : l === "weekends" ? [0, 6] : l.split(/[,|\s]+/).filter(Boolean).map((x) => WHEN_DAYS.indexOf(x.slice(0, 3)));
+          if (d.length && d.every((x) => x >= 0)) c.days = [...new Set(d)].sort();
+          else errs.push("days= like mon,wed,fri or weekdays or weekends");
+        } else if (k === "alone") {
+          if (yes(v)) {
+            c.pMin = 0;
+            c.pMax = 0;
+          } else if (no(v)) c.pMin = Math.max(1, c.pMin);
+          else errs.push("alone= yes or no");
+        } else if (k === "people" || k === "others") {
+          const r = range(v);
+          if (r && r[0] <= 50 && (r[1] < 0 || r[1] >= r[0] && r[1] <= 50)) {
+            c.pMin = r[0];
+            c.pMax = v === "0" ? 0 : r[1];
+          } else errs.push(k + "= like 2-6, 3+ or 0 (alone)");
+        } else if (k === "farm") {
+          if (/^(in|yes|here)$/i.test(v)) c.farm = "in";
+          else if (/^(out|no|away)$/i.test(v)) c.farm = "out";
+          else errs.push("farm= in or out");
+        } else if (k === "map") {
+          if (yes(v)) c.map = "map";
+          else if (no(v)) c.map = "flat";
+          else errs.push("map= yes or no");
+        } else if (k === "arousal") {
+          const r = range(v);
+          if (r && r[0] <= 100 && (r[1] < 0 || r[1] >= r[0] && r[1] <= 100)) {
+            c.arMin = r[0];
+            c.arMax = r[1] < 0 ? 100 : r[1];
+          } else errs.push("arousal= like 50-100 or 60+");
+        } else if (WHEN_STATES[k]) {
+          if (yes(v)) c.state[k] = true;
+          else if (no(v)) c.state[k] = false;
+          else errs.push(k + "= yes or no");
+        } else if (k === "any") {
+          n--;
+          if (yes(v)) c.any = true;
+          else if (!no(v)) errs.push("any= yes or no");
+        } else if (k === "only") {
+          n--;
+          only = v.split(/[,|]/).map((x) => x.trim()).filter(Boolean).slice(0, 20);
+          if (!only.length) errs.push("only= needs rules, like pet.speech");
+        } else errs.push("I don't know " + k + "=");
+      }
+      if (!errs.length && !n) errs.push("that says nothin' about when, sugar: try room=private or time=20:00-06:00");
+      return { cond: errs.length ? null : c, only, errs, text: raw.slice(0, 400) };
+    }
+    const whenHHMM = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    function deedWhenWords(c) {
+      if (!c) return "always";
+      const b = [];
+      if (c.rooms !== "any") b.push("in " + c.rooms + " rooms");
+      if (c.names.length) b.push((c.namesIn ? "in rooms named " : "not in rooms named ") + c.names.map((x) => "\u201C" + x + "\u201D").join(" or "));
+      if (c.farm) b.push(c.farm === "in" ? "in the farm's room" : "anywhere but the farm's room");
+      if (c.map) b.push(c.map === "map" ? "in map rooms" : "in rooms without a map");
+      if (c.who) b.push((c.whoHere ? "while " : "while no ") + c.who + " or higher is in the room");
+      if (c.members.length) b.push((c.membersHere ? "while " : "while none of ") + c.members.map((m) => "#" + m).join(", ") + " is there");
+      if (c.pMax === 0) b.push("while nobody else is there");
+      else if (c.pMin > 0 && c.pMax > 0) b.push("while " + c.pMin + " to " + c.pMax + " others are there");
+      else if (c.pMin > 0) b.push("while at least " + c.pMin + " other" + (c.pMin === 1 ? " is" : "s are") + " there");
+      for (const k of Object.keys(WHEN_STATES)) if (typeof c.state[k] === "boolean") b.push((c.state[k] ? "while they're " : "while they're not ") + WHEN_STATES[k]);
+      if (c.arMin > 0 && c.arMax < 100) b.push("while their arousal is " + c.arMin + " to " + c.arMax);
+      else if (c.arMin > 0) b.push("while their arousal is " + c.arMin + " or more");
+      else if (c.arMax < 100) b.push("while their arousal is " + c.arMax + " or less");
+      if (c.from >= 0) b.push("from " + whenHHMM(c.from) + " to " + whenHHMM(c.to));
+      if (c.days.length) b.push("on " + c.days.map((d) => WHEN_DAYS[d].replace(/^./, (x) => x.toUpperCase())).join(", "));
+      return !b.length ? "always" : c.any && b.length > 1 ? "any of: " + b.join("; or ") : b.join(", ");
+    }
+    const whenSays = (w) => w && w.cond ? deedWhenWords(w.cond) + (w.only ? " (just for " + w.only.join(", ") + ")" : "") : "";
+    function deedDealFrom(c, mn, mins, depth, when) {
       const t2 = deedClausesFrom(c.rules, mn);
       if (t2.skip.length || !t2.clauses.length) return null;
       const puns = farmPunish(depth, mn, t2.clauses);
       if (t2.clauses.length > 20) return null;
-      return {
+      const deal = {
         id: newDealId(),
         title: String(c.title || "B&B Farm contract").slice(0, 60),
         note: String(c.terms || "").slice(0, 1e3),
@@ -17345,11 +17449,25 @@ The drones never all make it to the case. %u stays as it is, achin'.
         end: c.policy === "either" ? "either" : "farm",
         hard: t2.hard
       };
+      if (when && when.cond) {
+        const copy = () => JSON.parse(JSON.stringify(when.cond));
+        if (when.only) {
+          const hit = deal.clauses.filter((k, i) => k.k === "rule" && (when.only.includes(k.rule) || when.only.includes(t2.src[i])));
+          if (!hit.length) return { err: "only= matched none of this contract's rules, sugar. It has: " + [...new Set(t2.src.filter(Boolean))].join(", ") };
+          for (const k of hit) k.cond = copy();
+        } else deal.cond = copy();
+      }
+      return deal;
     }
     function offerDeedContract(sender, tpl, tplName, t2, d, c, when) {
-      if (!deedContractsOn() || !deedRunsNow(t2) || when && when.conditions) return null;
-      const deal = deedDealFrom(c, t2, d.min, tpl.base || "");
-      if (!deal) return null;
+      const hasWhen = !!(when && when.cond);
+      if (!deedContractsOn() || !deedRunsNow(t2))
+        return hasWhen ? plainName(t2) + " needs The Farmhand's Deed (" + DEED_WHEN_VER + " or newer) for a contract with a when, sugar. Offer it without the when, or once they've got it." : null;
+      if (hasWhen && !verAtLeast(deedNowMap()[t2].ver, DEED_WHEN_VER))
+        return plainName(t2) + "'s Deed is too old to hold a when (it'd hold the rules all the time): they need " + DEED_WHEN_VER + " or newer. Offer it without the when, or once they've updated.";
+      const deal = deedDealFrom(c, t2, d.min, tpl.base || "", when);
+      if (!deal) return hasWhen ? "That contract can't be a Deed, so it can't take a when, sugar." : null;
+      if (deal.err) return deal.err;
       contractsLedger();
       if (L2.contracts.filter((x) => x.mn === t2 && x.status === "signed" && (!x.until || x.until > Date.now())).length >= LIMITS.MAX_ACTIVE)
         return plainName(t2) + " already holds " + LIMITS.MAX_ACTIVE + " farm contracts, sugar.";
@@ -17366,7 +17484,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
         rules: Object.keys(c.rules),
         status: "offered",
         at: Date.now(),
-        when: "",
+        when: whenSays(when),
+        whenText: hasWhen ? when.text : "",
         nick: String(c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname || "").slice(0, 40),
         deed: deal.id,
         deal
@@ -57905,7 +58024,8 @@ The drones never all make it to the case. %u stays as it is, achin'.
           R("\u{1F4DC} " + plainName(t2) + " isn't here, so it waits: " + (x.renewDeeper ? deeperWords(x) : renewWhat(x) + " again") + " goes out by itself once they're back on the farm. It starts when they sign it.");
           return;
         }
-        const err = offerContract(sender, tpl, t2, d.key);
+        const wt = x.whenText && !(x.renewDeeper && /\bonly=/i.test(x.whenText)) ? x.whenText : "";
+        const err = offerContract(sender, tpl, t2, d.key, wt);
         if (err) {
           R(err);
           return;
@@ -90907,7 +91027,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               const who = plain[2] ? resolveTarget(plain[2]) : sender;
               const c = buildContract(tpl, who || sender, "1w", when);
               const problems = checkContract(c);
-              R(describeContract(c) + "\n\n" + (problems.length ? "\u26A0\uFE0F It won't go yet:\n\u2022 " + problems.join("\n\u2022 ") : "\u2705 Ready to offer: it goes to their Deed."));
+              R(describeContract(c) + (when.cond ? "\n\u23F0 Its rules hold only " + whenSays(when) + " (it needs their Deed at " + DEED_WHEN_VER + " or newer)." : "") + "\n\n" + (problems.length ? "\u26A0\uFE0F It won't go yet:\n\u2022 " + problems.join("\n\u2022 ") : "\u2705 Ready to offer: it goes to their Deed."));
               break;
             }
             case "offer": {
@@ -90917,7 +91037,7 @@ Welcome to B&B Farm, hon. \u{1F33E}`
               }
               const t2 = resolveTarget(args[2]);
               if (!name || !t2 || !args[3]) {
-                R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech");
+                R("Here's how, sugar: ?contract offer <contract> <who> <how long>. How long is 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm. For example: ?contract offer deep Bessie 1w. Add when the rules apply at the end: when room=private with=221397 time=20:00-06:00 days=weekends gagged=yes only=pet.speech. Also: names= notnames= without= role= norole= alone=yes people=2-6 farm=in|out map=yes|no arousal=60+ any=yes, and bound legs gagged blind deaf kneeling collared leashed naked chaste tranced denied shift =yes|no");
                 break;
               }
               const wi = args.findIndex((a) => /^when$/i.test(a));

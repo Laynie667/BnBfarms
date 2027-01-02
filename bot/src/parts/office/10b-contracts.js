@@ -61,7 +61,7 @@
     const perm = (BCPLUS.durationFrom(durKey) || {}).key === "perm";
     if (perm) rules["chat.forbidLeaving"] = BCPLUS.makeSpec("chat.forbidLeaving", {});
     BCPLUS.fillRules(rules, who);
-    if (when && when.conditions) BCPLUS.applyConditions(rules, when.conditions, when.only);   // when they apply (Oct 19: ?contract offer … when room=private)
+    // (when they apply goes in the Deed now, not in the rules: deedDealFrom in 10b2-deed-contracts.js, Jan 2, 2027)
     return BCPLUS.makeContract({ title: BCPLUS.fillWho(tpl.title, who), terms: BCPLUS.fillWho(fill(tpl.terms || "", mn), who)+(perm ? " This one is permanent: the door stays shut, and a roam pass only buys you half an hour off the farm. The farm girl walks you out, and whistles you home." : ""), duration: BCPLUS.durationFrom(durKey),
                                  depth: tpl.base, policy: tpl.policy, rules });
   }
@@ -101,19 +101,16 @@
     return lines.join("\n");
   }
   // "when room=private time=20:00-06:00 only=pet.speech" → BC+'s conditions, or a reason it can't be
-  function contractWhen(text){
-    const t = String(text || "").trim(); if (!t) return { conditions: null, only: null, errs: [] };
-    return BCPLUS.conditionsFrom(parsePairs(t));
-  }
+  function contractWhen(text){ return deedWhenFrom(text); }   // (the Deed's own conditions now: 10b2-deed-contracts.js)
   function offerContract(sender, tplName, t, durText, whenText){
     const when = contractWhen(whenText);
-    if (when.errs.length) return "I couldn't read when the rules apply, sugar:\n• "+when.errs.join("\n• ")+"\nLike: when room=private names=farm with=221397 role=owner time=20:00-06:00 only=pet.speech";
+    if (when.errs.length) return "I couldn't read when the rules apply, sugar:\n• "+when.errs.join("\n• ")+"\nLike: when room=private with=221397 time=20:00-06:00 days=weekends gagged=yes only=pet.speech";
     contractsLedger();
     const tpl = contractTemplate(tplName);
     if (!tpl) return "There's no contract called '"+tplName+"', sugar. ?contract list shows them (fun, deep and nhl are always there).";
     const d = BCPLUS.durationFrom(durText);
     if (!d) return "How long, hon? Say 4h, 12h, 1d, 3d, 1w, 2w, 1m or perm (four hours is the shortest).";
-    if (!charFor(t) && (!rec(t) || when.conditions)) return plainName(t)+" has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
+    if (!charFor(t) && (!rec(t) || when.cond)) return plainName(t)+" has to be here in the room for a contract offer, sugar. Contracts only go out in person.";
     const c = buildContract(tpl, t, d.key, when);
     // (Dec 29, Laynie: "release their contract and offer a 3 day one", for somebody who'd logged off) away: it waits
     // on the books and goes out in person the moment they're back (autoContractTick), after any release owed them
@@ -137,7 +134,7 @@
     const entry = { mn: t, by: sender, tpl: String(tplName).toLowerCase(), title: c.title, depth: tpl.base || "custom",
                     durationMin: c.durationMin, policy: c.policy, rules: Object.keys(c.rules), status: "offered", at: Date.now(),
                     nick: String((c.rules && c.rules["control.nickname"] && c.rules["control.nickname"].settings && c.rules["control.nickname"].settings.nickname) || "").slice(0, 40),
-                    when: when.conditions ? BCPLUS.describeConditions(when.conditions)+(when.only ? " (for "+when.only.join(", ")+")" : "") : "" };
+                    when: "" };
     const prepared = trackedContract(t, null, ["prepared"]);   // the one their application asked for
     if (prepared) Object.assign(prepared, entry); else L.contracts.push(Object.assign({ key: Date.now().toString(36) }, entry));
     if (L.contracts.length > 300) L.contracts = L.contracts.slice(-300);
